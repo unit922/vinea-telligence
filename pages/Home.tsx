@@ -86,7 +86,7 @@ const Home: React.FC<HomeProps> = ({ onEnterDemo, onStartOnboarding }) => {
               <span className="text-indigo-600 italic">Establishment in 48h.</span>
             </h1>
             <p className="text-lg md:text-xl text-stone-600 leading-relaxed max-w-xl font-medium">
-              Vinetelligence is an 80% autonomous Neural Operating System. Skip the demo calls—launch our instant sandbox and see how predictive intelligence optimizes your floor, staff, and inventory right now.
+              Vinetelligence is an 80% autonomous, AI-powered system for restaurant and beverage operations. Skip the demo calls—launch our instant sandbox and see how predictive intelligence optimizes your floor, staff, and inventory right now.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 pt-4">

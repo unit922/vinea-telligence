@@ -494,7 +494,7 @@ export const SocialPromo: React.FC<SocialPromoProps> = ({ profile, onBack, onUpd
                 link: "/?tier=explorer"
               },
                 {
-                  tier: "The Operator",
+                  tier: "The Essential",
                   icon: <Sprout className="w-8 h-8 text-indigo-500" />,
                   scope: "Cloud Sync",
                   desc: "Authenticated access with managed Supabase backups. Scalable for single-unit professional venues.",
@@ -503,7 +503,7 @@ export const SocialPromo: React.FC<SocialPromoProps> = ({ profile, onBack, onUpd
                   link: "/?mode=demo&tier=operator"
                 },
                 {
-                  tier: "The Visionary",
+                  tier: "The Growth",
                   icon: <Crown className="w-8 h-8 text-indigo-500" />,
                   scope: "Full Intelligence",
                   desc: "The complete Vinetelligence suite. Multimodal vision audits, predictive pricing, and investor intelligence.",
@@ -513,7 +513,7 @@ export const SocialPromo: React.FC<SocialPromoProps> = ({ profile, onBack, onUpd
                   featured: true
                 },
               {
-                tier: "The Architect",
+                tier: "The Enterprise",
                 icon: <ShieldCheck className="w-8 h-8 text-indigo-500" />,
                 scope: "Private Silos",
                 desc: "Enterprise-grade security. Dedicated data silos, custom model tuning, and multi-unit network command.",

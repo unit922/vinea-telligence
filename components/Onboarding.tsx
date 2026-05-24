@@ -37,7 +37,7 @@ const EDITIONS = [
   },
   {
     id: 'free',
-    title: 'The Operator',
+    title: 'The Essential',
     badge: 'Managed Cloud',
     desc: 'Essential AI for small teams with cloud backups. Fully featured 14-day trial.',
     price: '$149/mo',
@@ -48,7 +48,7 @@ const EDITIONS = [
   },
   {
     id: 'paid',
-    title: 'The Visionary',
+    title: 'The Growth',
     badge: 'Pro Suite',
     desc: 'Advanced predictive suite for professional venues. Includes multimodal vision audits.',
     price: '$499/mo',
@@ -59,10 +59,10 @@ const EDITIONS = [
   },
   {
     id: 'enterprise',
-    title: 'The Architect',
+    title: 'The Enterprise',
     badge: 'Enterprise Silo',
     desc: 'The definitive solution for hospitality groups and multi-venue portfolios. Secured institutional data silos with centralized network control and neural tuning.',
-    price: '$899/mo',
+    price: 'Custom',
     icon: 'fa-building-shield',
     features: ['Multi-Venue Central Hub', 'Private Data Silos', 'Global Roster Sync', 'Custom Model Tuning', 'White-label Portal', 'Priority Response Support'],
     accent: 'border-blue-500 shadow-blue-500/20'

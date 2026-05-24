@@ -21,7 +21,7 @@ const Platform: React.FC<PlatformProps> = ({ onEnterDemo, onStartOnboarding }) =
           Engineering <br /> Hospitality.
         </h1>
         <p className="text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto font-medium italic">
-          Vinetelligence isn't just an app—it's a neural operating system designed specifically for the complexities of high-end establishments.
+          Vinetelligence isn't just an app—it's an AI-powered operating system designed specifically for the complexities of high-end establishments.
         </p>
         <p className="text-[10px] font-black uppercase tracking-widest text-stone-400 italic flex items-center gap-2 justify-center">
           <i className="fas fa-desktop text-xs"></i>

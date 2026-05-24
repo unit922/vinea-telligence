@@ -105,9 +105,9 @@ const GeneralSettings: React.FC<GeneralSettingsProps> = ({ profile, onUpdate }) 
               <div className="space-y-1">
                  <p className="text-[10px] font-black text-stone-500 uppercase tracking-widest">Current Plan</p>
                  <p className="text-xl font-black text-stone-900 italic">
-                    {profile?.edition === 'free' ? 'The Operator' : 
+                    {profile?.edition === 'free' ? 'The Essential' : 
                      profile?.edition === 'demo' ? 'Explorer (Demo)' : 
-                     profile?.edition === 'paid' ? 'The Architect' : 'Enterprise'}
+                     profile?.edition === 'paid' ? 'The Growth' : 'The Enterprise'}
                  </p>
               </div>
               <div className="px-4 py-2 bg-amber-500/10 border border-amber-500/20 rounded-xl">

@@ -31,6 +31,7 @@ interface VinetelligenceState {
   devToolsUnlocked: boolean;
   ownedCount: number;
   serviceAlerts: { id: string; message: string; type: 'delay' | 'payment'; severity: 'warning' | 'critical' }[];
+  isAIChatOpen: boolean;
   
   // Actions
   setRestaurantProfile: (profile: RestaurantProfile | null) => void;
@@ -55,6 +56,7 @@ interface VinetelligenceState {
   setDevToolsUnlocked: (unlocked: boolean) => void;
   setOwnedCount: (count: number) => void;
   setServiceAlerts: (alerts: { id: string; message: string; type: 'delay' | 'payment'; severity: 'warning' | 'critical' }[]) => void;
+  setAIChatOpen: (isOpen: boolean) => void;
   
   // Helpers
   updateInventoryItem: (id: string, updates: Partial<InventoryItem>) => void;
@@ -138,6 +140,7 @@ export const useVinetelligenceStore = create<VinetelligenceState>((set, get) => 
   devToolsUnlocked: false,
   ownedCount: 0,
   serviceAlerts: [],
+  isAIChatOpen: false,
 
   setRestaurantProfile: (profile) => set({ restaurantProfile: profile }),
   setInventory: (inventory) => set({ inventory }),
@@ -161,6 +164,7 @@ export const useVinetelligenceStore = create<VinetelligenceState>((set, get) => 
   setDevToolsUnlocked: (unlocked) => set({ devToolsUnlocked: unlocked }),
   setOwnedCount: (count) => set({ ownedCount: count }),
   setServiceAlerts: (serviceAlerts) => set({ serviceAlerts }),
+  setAIChatOpen: (isOpen) => set({ isAIChatOpen: isOpen }),
 
   updateInventoryItem: (id, updates) => set((state) => ({
     inventory: state.inventory.map((item) => 

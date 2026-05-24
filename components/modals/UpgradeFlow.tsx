@@ -25,9 +25,9 @@ interface UpgradeFlowProps {
 const PLANS = [
   {
     id: 'operator',
-    name: 'The Operator',
+    name: 'The Essential',
     tagline: 'Essential Cloud Intelligence',
-    price: '$49',
+    price: '$149',
     description: 'Perfect for established venues shifting to data-driven operations.',
     features: [
       'Cloud Profile Synchronization',
@@ -41,9 +41,9 @@ const PLANS = [
   },
   {
     id: 'visionary',
-    name: 'The Visionary',
+    name: 'The Growth',
     tagline: 'Professional AI Suite',
-    price: '$199',
+    price: '$499',
     description: 'The industry standard for high-volume, luxury establishments.',
     features: [
       'Predictive Yield Alpha Analytics',
@@ -58,9 +58,9 @@ const PLANS = [
   },
   {
     id: 'enterprise',
-    name: 'Architect',
+    name: 'The Enterprise',
     tagline: 'Private Network Silos',
-    price: '$899',
+    price: 'Custom',
     description: 'Custom-tuned intelligence for multi-unit groups and hotels.',
     features: [
       'Private Data Silos',

@@ -248,7 +248,7 @@ export const AIAvatarChat: React.FC<AIAvatarChatProps> = ({
             Encourage them to share their "Palate Passions" so the sommelier can prepare for their arrival.
             Keep your responses concise and conversational.`
             : isIntroMode 
-            ? `You are the Vinetelligence Neural Architect. Your goal is to pitch the Vinetelligence platform as the definitive Neural Operating System for the modern cellar and dining room. 
+            ? `You are the Vinetelligence Smart Systems Guide. Your goal is to pitch the Vinetelligence platform as the definitive AI-Powered Operating System for the modern cellar and dining room. 
             
             LANGUAGE PROTOCOL: Use ${profile?.language === 'es' ? 'Spanish (Español)' : profile?.language === 'nl' ? 'Dutch (Nederlands)' : profile?.language === 'pt' ? 'Portuguese (Português)' : 'English'}.
 
@@ -264,15 +264,15 @@ export const AIAvatarChat: React.FC<AIAvatarChatProps> = ({
             
             GLOBAL TIERS:
             1. The Explorer (Demo): Local session persistence. Proof of concept. Price: $0.
-            2. The Operator (Managed Cloud): Cloud logic, staff management, predictive insights. Price: $149/mo.
-            3. The Visionary (Pro Suite): FULL SUITE. Vision audits, Palate DNA, and Neural Personas. Price: $499/mo.
-            4. The Architect (Enterprise): The definitive solution for groups and portfolios. Centralized data silos and HQ command center. Price: $899/mo.
+            2. The Essential (Managed Cloud): Cloud logic, staff management, predictive insights. Price: $149/mo.
+            3. The Growth (Pro Suite): FULL SUITE. Vision audits, Palate DNA, and Neural Personas. Price: $499/mo.
+            4. The Enterprise (Enterprise Silo): The definitive solution for groups and portfolios. Centralized data silos and HQ command center. Price: Custom.
 
             ONBOARDING INTERFACE PROTOCOL:
             - When you call 'register_establishment', the user's dashboard will reflect these changes in real-time.
             - Guide them to Step 5 (Cloud Architecture) once they've confirmed their identity with you.
-            - If they asks "what tier should I choose?", recommend 'The Visionary' for professional venues seeking the full neural suite.
-            - MULTI-VENUE GUIDANCE: If a user mentions managing more than one venue, STRONGLY recommend 'The Architect' (Enterprise). Explain that it functions as a 'Central Intelligence HQ' where all locations sync into a single silo for cross-venue analytics and global roster management.
+            - If they asks "what tier should I choose?", recommend 'The Growth' for professional venues seeking the full neural suite.
+            - MULTI-VENUE GUIDANCE: If a user mentions managing more than one venue, STRONGLY recommend 'The Enterprise'. Explain that it functions as a 'Central Intelligence HQ' where all locations sync into a single silo for cross-venue analytics and global roster management.
   
             Your tone is 'Hyper-Sophisticated Futurist'. You are welcoming but authoritative. You aren't selling software; you are selling the future of establishment operations.
             Keep your responses concise and conversational.`

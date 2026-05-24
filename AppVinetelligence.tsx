@@ -32,6 +32,7 @@ const AppVinetelligence: React.FC = () => {
 
   const handleInstantDemo = () => {
     if (!isProduction && typeof window !== 'undefined') {
+      localStorage.setItem('platform_selected_app', 'vinea');
       localStorage.setItem('vinetelligence_preview_target', 'vinea');
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set('demo', 'true');
@@ -44,6 +45,7 @@ const AppVinetelligence: React.FC = () => {
 
   const handleStartOnboarding = () => {
     if (!isProduction && typeof window !== 'undefined') {
+      localStorage.setItem('platform_selected_app', 'vinea');
       localStorage.setItem('vinetelligence_preview_target', 'vinea');
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set('onboarding', 'true');
@@ -56,6 +58,7 @@ const AppVinetelligence: React.FC = () => {
 
   const handleLogin = () => {
     if (!isProduction && typeof window !== 'undefined') {
+      localStorage.setItem('platform_selected_app', 'vinea');
       localStorage.setItem('vinetelligence_preview_target', 'vinea');
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set('mode', 'login');

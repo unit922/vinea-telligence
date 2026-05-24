@@ -210,7 +210,7 @@ const Layout: React.FC<LayoutProps> = ({ children, onEnterDemo, onStartOnboardin
               <span className="text-xl font-serif font-black tracking-tighter italic">Vinetelligence</span>
             </div>
             <p className="text-sm font-medium text-stone-500 leading-relaxed max-w-sm italic">
-               Empowering premium establishments with neural operating systems, predictive inventory nodes, and intelligent hospitality optimization. <br />
+               Empowering premium establishments with AI-powered operating systems, predictive inventory tools, and intelligent hospitality optimization. <br />
                Fueling Flavor & Success since 2024.
             </p>
             <div className="pt-6 border-t border-stone-200">

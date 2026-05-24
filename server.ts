@@ -276,9 +276,9 @@ async function startServer() {
 
     // Plan mapping
     const plans: Record<string, { name: string; price: number }> = {
-      'operator': { name: 'The Operator', price: 14900 }, // $149.00
-      'visionary': { name: 'The Visionary', price: 49900 }, // $499.00
-      'enterprise': { name: 'Enterprise', price: 199900 }, // $1,999.00
+      'operator': { name: 'The Essential', price: 14900 }, // $149.00
+      'visionary': { name: 'The Growth', price: 49900 }, // $499.00
+      'enterprise': { name: 'The Enterprise', price: 199900 }, // $1,999.00
     };
 
     const plan = plans[planId.toLowerCase()];
