@@ -44,14 +44,29 @@ const AppSelectorRoot: React.FC = () => {
       localStorage.setItem('platform_selected_app', appParam);
       return appParam;
     }
+
+    // 3. Dynamic routing based on production hostnames (strict prioritization to prevent crossover)
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname;
+      if (hostname.includes('vinea.live') || hostname.includes('vinea')) {
+        return 'vinea';
+      }
+      if (hostname.includes('vinetelligence.live') || hostname.includes('vinetelligence')) {
+        const stored = localStorage.getItem('platform_selected_app');
+        if (stored === 'vinetelligence') {
+          return 'vinetelligence';
+        }
+        return 'marketing';
+      }
+    }
     
-    // 3. Fallback to LocalStorage
+    // 4. Fallback to LocalStorage for development & sandbox switching
     const stored = localStorage.getItem('platform_selected_app');
     if (stored === 'vinea' || stored === 'vinetelligence' || stored === 'marketing') {
       return stored as AppMode;
     }
     
-    // 4. Default to Vinetelligence Portal
+    // 5. Default fallback to Vinetelligence Portal
     return 'vinetelligence';
   });
 
@@ -96,14 +111,14 @@ const AppSelectorRoot: React.FC = () => {
 
       {/* Dynamic Comparison & Brand Switcher Dock (Floating preview utility) */}
       {!isIsolatedTarget && (
-        <div className="fixed bottom-4 left-4 z-[9999] flex flex-col gap-2">
+        <div className="fixed bottom-24 left-4 md:bottom-4 md:left-[280px] z-[9999] flex flex-col-reverse gap-2">
           <button
             onClick={() => setIsComparisonOpen(!isComparisonOpen)}
             className="px-4 py-3 bg-[#0c0a09]/95 text-stone-200 border border-stone-800 rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.5)] flex items-center gap-3 text-[11px] font-black uppercase tracking-widest hover:bg-stone-900 transition-all pointer-events-auto backdrop-blur-md"
           >
             <i className="fas fa-arrows-spin text-indigo-500 animate-spin duration-[10s]"></i>
             <span>App Switcher & Comparison</span>
-            <i className={`fas ${isComparisonOpen ? 'fa-chevron-down' : 'fa-chevron-up'} text-stone-500 ml-1`}></i>
+            <i className={`fas ${isComparisonOpen ? 'fa-chevron-up' : 'fa-chevron-down'} text-stone-500 ml-1`}></i>
           </button>
 
           {isComparisonOpen && (

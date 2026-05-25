@@ -23,7 +23,10 @@ export enum AppView {
   REVENUE_OPTIMIZER = 'revenue-optimizer',
   SENTIMENT = 'sentiment',
   EXPERIENCE_SENTINEL = 'experience-sentinel',
-  COMPETITORS = 'competitors'
+  COMPETITORS = 'competitors',
+  DISPATCH = 'dispatch',
+  INTEGRATION_HUB = 'integration-hub',
+  TREND_INTELLIGENCE = 'trend-intelligence'
 }
 
 export type OrderSource = 'Staff' | 'Visitor';

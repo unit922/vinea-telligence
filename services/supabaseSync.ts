@@ -1326,11 +1326,6 @@ export const supabaseSync = {
   },
 
   async deleteRestaurant(restaurantId: string) {
-    const supabase = getSupabaseClient();
-    if (!supabase) {
-      return { success: false, message: 'Cloud connection unavailable for termination.' };
-    }
-    
     if (!isValidUUID(restaurantId)) {
       console.warn(`Vinetelligence: Termination aborted. ID ${restaurantId} is not a valid cloud UUID.`);
       return { success: false, message: 'Invalid architecture node ID.' };
@@ -1342,39 +1337,51 @@ export const supabaseSync = {
     }
     
     try {
-      // 1. Clean all data first (to be safe if cascade is not set)
-      const tablesToPurge = [
-        'order_items', 'orders', 'guest_journeys', 'tables', 'staff_assignments', 
-        'inventory', 'transactions', 'equipment', 'staff_roster', 'saas_ledger', 'profiles'
-      ];
+      const response = await fetch('/api/ops/delete-restaurant', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ restaurantId })
+      });
       
-      for (const table of tablesToPurge) {
-        console.log(`Vinetelligence: Purging table ${table} for restaurant ${restaurantId}`);
-        // Note: some tables might not have restaurant_id directly but we try anyway.
-        // PostgREST will simply return an error if the column doesn't exist, which we catch.
-        const { error: purgeError } = await supabase.from(table).delete().eq('restaurant_id', restaurantId);
-        if (purgeError && purgeError.code !== 'PGRST104') { 
-          console.warn(`Vinetelligence: Purge warning in ${table}: ${purgeError.message} (${purgeError.code})`);
-        }
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP ${response.status}`);
       }
       
-      // 2. Delete the restaurant record
-      console.log(`Vinetelligence: Terminating restaurant architecture: ${restaurantId}`);
-      const { error } = await supabase
-        .from('restaurants')
-        .delete()
-        .eq('id', restaurantId);
-      
-      if (error) {
-        console.error("Vinetelligence: Termination failure:", error.message, error.code, error.details, error.hint);
-        return { success: false, message: `Termination failed: ${error.message} (${error.code}). Check RLS for zombie columns like 'user_id'.` };
-      }
-
       return { success: true, message: 'Establishment architecture terminated and purged from cloud.' };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Unknown Error';
-      console.error("Vinetelligence: Critical failure during termination", err);
-      return { success: false, message: `System failure: ${message}` };
+      console.error("Vinetelligence: Server-side delete path failed, trying fallback client-side delete", err);
+      
+      // Fallback: Client-side direct delete if server-side route is not reachable
+      const supabase = getSupabaseClient();
+      if (!supabase) {
+        return { success: false, message: `System failure: ${message}` };
+      }
+      try {
+        const tablesToPurge = [
+          'order_items', 'orders', 'guest_journeys', 'tables', 'staff_assignments', 
+          'inventory', 'transactions', 'equipment', 'staff_roster', 'saas_ledger', 'profiles'
+        ];
+        
+        for (const table of tablesToPurge) {
+          await supabase.from(table).delete().eq('restaurant_id', restaurantId).catch(() => {});
+        }
+        
+        const { error } = await supabase
+          .from('restaurants')
+          .delete()
+          .eq('id', restaurantId);
+        
+        if (error) {
+          return { success: false, message: `Termination failed: ${error.message}` };
+        }
+        return { success: true, message: 'Establishment architecture terminated and purged from cloud.' };
+      } catch {
+        return { success: false, message: `System failure: ${message}` };
+      }
     }
   },
 
@@ -1474,28 +1481,45 @@ export const supabaseSync = {
   },
 
   async updateRestaurantStatus(restaurantId: string, status: string) {
-    const supabase = getSupabaseClient();
-    if (!supabase || !isValidUUID(restaurantId) || restaurantId.startsWith('est-')) {
+    if (!isValidUUID(restaurantId) || restaurantId.startsWith('est-')) {
       return { success: true };
     }
     
     try {
-      const { data, error } = await supabase
-        .from('restaurants')
-        .update({ status })
-        .eq('id', restaurantId)
-        .select();
+      const response = await fetch('/api/ops/update-restaurant-status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ restaurantId, status })
+      });
       
-      if (error) throw error;
-      
-      if (!data || data.length === 0) {
-        return { success: false, message: 'Update failed. You may not have permission to modify this node.' };
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP ${response.status}`);
       }
       
       return { success: true };
     } catch (e) {
-      console.error("Vinetelligence: Update restaurant status failed", e);
-      return { success: false, message: 'Update failed.' };
+      console.error("Vinetelligence: Update restaurant status failed, trying client fallback", e);
+      // Fallback: If backend fails, try client-side direct update using public client
+      const supabase = getSupabaseClient();
+      if (!supabase) return { success: false, message: 'Update failed.' };
+      try {
+        const { data, error } = await supabase
+          .from('restaurants')
+          .update({ status })
+          .eq('id', restaurantId)
+          .select();
+        
+        if (error) throw error;
+        if (!data || data.length === 0) {
+          return { success: false, message: 'Update failed. You may not have permission to modify this node.' };
+        }
+        return { success: true };
+      } catch {
+        return { success: false, message: 'Update failed.' };
+      }
     }
   },
 

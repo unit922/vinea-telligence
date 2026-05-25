@@ -58,6 +58,7 @@ export const useVinetelligenceActions = () => {
       setDevToolsUnlocked(false);
       setActiveView(AppView.DASHBOARD);
       
+      localStorage.removeItem('platform_selected_app');
       window.location.reload();
     } catch (e) {
       console.error("Vinetelligence: Logout failed", e);

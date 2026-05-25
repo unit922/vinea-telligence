@@ -31,9 +31,12 @@ export type BrandedTerm =
   | 'yield_alpha_suggestions'
   | 'registry_node'
   | 'cloud_silo'
-  | 'vision_audit_node'
-  | 'pacing_mode'
-  | 'facility_assets';
+  | 'vision_audit_node' 
+  | 'pacing_mode' 
+  | 'facility_assets'
+  | 'dispatch'
+  | 'integration_hub'
+  | 'trend_intelligence';
 
 const ELITE_TERMS: Record<BrandedTerm, string> = {
   synthesizing: "Synthesizing Response",
@@ -67,7 +70,10 @@ const ELITE_TERMS: Record<BrandedTerm, string> = {
   cloud_silo: "Cloud Silo",
   vision_audit_node: "Vision Audit Node",
   pacing_mode: "Neural Pacing",
-  facility_assets: "Facility Assets"
+  facility_assets: "Facility Assets",
+  dispatch: "Omnichannel Dispatch",
+  integration_hub: "Integration Hub",
+  trend_intelligence: "Trend Intelligence"
 };
 
 const LIGHT_TERMS: Record<BrandedTerm, string> = {
@@ -102,7 +108,10 @@ const LIGHT_TERMS: Record<BrandedTerm, string> = {
   cloud_silo: "Secure Cloud",
   vision_audit_node: "Quick Audit",
   pacing_mode: "Serving Speed",
-  facility_assets: "Equipment"
+  facility_assets: "Equipment",
+  dispatch: "Guest Outreach Desk",
+  integration_hub: "Connected Software Systems",
+  trend_intelligence: "Industry Trends Hub"
 };
 
 export const getBrandedTerm = (key: BrandedTerm, profile?: RestaurantProfile): string => {

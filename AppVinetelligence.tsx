@@ -26,46 +26,36 @@ const AppVinetelligence: React.FC = () => {
     }
   }, []);
 
-  // Determine environments for smart redirection
-  const isProduction = typeof window !== 'undefined' && 
-    (window.location.hostname.includes('vinetelligence.live') || window.location.hostname.includes('vinea.live'));
-
   const handleInstantDemo = () => {
-    if (!isProduction && typeof window !== 'undefined') {
-      localStorage.setItem('platform_selected_app', 'vinea');
-      localStorage.setItem('vinetelligence_preview_target', 'vinea');
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('platform_selected_app', 'vinetelligence');
+      localStorage.setItem('vinetelligence_preview_target', 'vinetelligence');
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set('demo', 'true');
       window.history.replaceState({}, '', newUrl.toString());
       window.location.reload();
-    } else {
-      window.location.href = 'https://vinea.live?demo=true';
     }
   };
 
   const handleStartOnboarding = () => {
-    if (!isProduction && typeof window !== 'undefined') {
-      localStorage.setItem('platform_selected_app', 'vinea');
-      localStorage.setItem('vinetelligence_preview_target', 'vinea');
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('platform_selected_app', 'vinetelligence');
+      localStorage.setItem('vinetelligence_preview_target', 'vinetelligence');
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set('onboarding', 'true');
       window.history.replaceState({}, '', newUrl.toString());
       window.location.reload();
-    } else {
-      window.location.href = 'https://vinea.live?onboarding=true';
     }
   };
 
   const handleLogin = () => {
-    if (!isProduction && typeof window !== 'undefined') {
-      localStorage.setItem('platform_selected_app', 'vinea');
-      localStorage.setItem('vinetelligence_preview_target', 'vinea');
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('platform_selected_app', 'vinetelligence');
+      localStorage.setItem('vinetelligence_preview_target', 'vinetelligence');
       const newUrl = new URL(window.location.href);
       newUrl.searchParams.set('mode', 'login');
       window.history.replaceState({}, '', newUrl.toString());
       window.location.reload();
-    } else {
-      window.location.href = 'https://vinea.live?mode=login';
     }
   };
 

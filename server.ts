@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
+import fs from "fs";
 
 dotenv.config();
 
@@ -270,6 +271,65 @@ async function startServer() {
     }
   });
 
+  app.all("/api/ops/update-restaurant-status", async (req, res) => {
+    if (req.method !== 'POST') return res.status(405).json({ error: "Method Not Allowed" });
+    const { restaurantId, status } = req.body;
+    const supabaseAdmin = getSupabaseAdmin();
+    if (!supabaseAdmin) {
+      return res.status(500).json({ error: "Supabase Admin service not configured" });
+    }
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('restaurants')
+        .update({ status })
+        .eq('id', restaurantId)
+        .select();
+      
+      if (error) throw error;
+      res.json({ success: true, data });
+    } catch (err: unknown) {
+      console.error("Vinetelligence: Server-side update status failed:", err);
+      const message = err instanceof Error ? err.message : String(err);
+      res.status(500).json({ error: message || "Failed to update status" });
+    }
+  });
+
+  app.all("/api/ops/delete-restaurant", async (req, res) => {
+    if (req.method !== 'POST') return res.status(405).json({ error: "Method Not Allowed" });
+    const { restaurantId } = req.body;
+    const supabaseAdmin = getSupabaseAdmin();
+    if (!supabaseAdmin) {
+      return res.status(500).json({ error: "Supabase Admin service not configured" });
+    }
+    try {
+      // 1. Clean all child table relationships
+      const tablesToPurge = [
+        'order_items', 'orders', 'guest_journeys', 'tables', 'staff_assignments', 
+        'inventory', 'transactions', 'equipment', 'staff_roster', 'saas_ledger', 'profiles'
+      ];
+      
+      for (const table of tablesToPurge) {
+        const { error: purgeError } = await supabaseAdmin.from(table).delete().eq('restaurant_id', restaurantId);
+        if (purgeError && purgeError.code !== 'PGRST104') { 
+          console.warn(`Vinetelligence Server-Side: Purge warning in ${table}: ${purgeError.message}`);
+        }
+      }
+      
+      // 2. Delete the restaurant record
+      const { error } = await supabaseAdmin
+        .from('restaurants')
+        .delete()
+        .eq('id', restaurantId);
+        
+      if (error) throw error;
+      res.json({ success: true, message: 'Establishment architecture terminated and purged from cloud.' });
+    } catch (err: unknown) {
+      console.error("Vinetelligence: Server-side deleteRestaurant failed:", err);
+      const message = err instanceof Error ? err.message : String(err);
+      res.status(500).json({ error: message || "Failed to delete restaurant" });
+    }
+  });
+
   app.all("/api/create-checkout-session", async (req, res) => {
     if (req.method !== 'POST') return res.status(405).json({ error: "Method Not Allowed" });
     const { planId, email } = req.body;
@@ -482,6 +542,85 @@ async function startServer() {
     } catch (error) {
        console.error("Vinetelligence Campaign Failure:", error);
        res.status(500).json({ error: "Campaign dispatch failure" });
+    }
+  });
+
+  // GET /api/leads - Retrieve tracked leads
+  app.get("/api/leads", (req, res) => {
+    const filePath = path.join(process.cwd(), "leads_registry.json");
+    if (!fs.existsSync(filePath)) {
+      const seed = [
+        { id: "lead-001", name: "Alain Ducasse Group", email: "cellar-director@ducasse-hd.com", role: "Beverage Director", location: "London / Paris", date: "2026-05-24T18:30:00Z", source: "Interactive Evaluation", downloads: 3, score: 85, phone: "+44 20 7629 8888" },
+        { id: "lead-002", name: "The Savoy Hotel", email: "f-and-b-manager@savoy-group.co.uk", role: "Food & Beverage Director", location: "London", date: "2026-05-25T01:10:00Z", source: "Quick Checklist Request", downloads: 1, score: 92, phone: "+44 20 7836 4343" },
+        { id: "lead-003", name: "Balthazar NYC", email: "sommelier@balthazarny.com", role: "Head Sommelier", location: "New York City", date: "2026-05-25T02:15:00Z", source: "Interactive Evaluation", downloads: 2, score: 78, phone: "+1 212-965-1414" }
+      ];
+      fs.writeFileSync(filePath, JSON.stringify(seed, null, 2));
+      return res.json(seed);
+    }
+    try {
+      const content = fs.readFileSync(filePath, "utf-8");
+      res.json(JSON.parse(content));
+    } catch {
+      res.status(500).json({ error: "Failed to read leads registry" });
+    }
+  });
+
+  // POST /api/leads - Store tracked lead or increment downloads metric
+  app.post("/api/leads", (req, res) => {
+    const { name, email, role, location, source, score, phone } = req.body;
+    if (!email) return res.status(400).json({ error: "Email is required" });
+
+    const filePath = path.join(process.cwd(), "leads_registry.json");
+    let leads: Array<{
+      id: string;
+      name: string;
+      email: string;
+      role: string;
+      location: string;
+      date: string;
+      source: string;
+      downloads: number;
+      score: number;
+      phone: string;
+    }> = [];
+    if (fs.existsSync(filePath)) {
+      try {
+        leads = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+      } catch {
+        leads = [];
+      }
+    }
+
+    const existingLeadIndex = leads.findIndex((l) => l.email.toLowerCase() === email.toLowerCase());
+    if (existingLeadIndex > -1) {
+      leads[existingLeadIndex].downloads = (leads[existingLeadIndex].downloads || 0) + 1;
+      leads[existingLeadIndex].date = new Date().toISOString();
+      if (score) leads[existingLeadIndex].score = score;
+      if (name) leads[existingLeadIndex].name = name;
+      if (role) leads[existingLeadIndex].role = role;
+      if (location) leads[existingLeadIndex].location = location;
+      if (phone) leads[existingLeadIndex].phone = phone;
+    } else {
+      const newLead = {
+        id: `lead-${Date.now()}`,
+        name: name || "Anonymous Lead",
+        email: email,
+        role: role || "Manager / Owner",
+        location: location || "Global",
+        date: new Date().toISOString(),
+        source: source || "Direct Download",
+        downloads: 1,
+        score: score || 0,
+        phone: phone || ""
+      };
+      leads.push(newLead);
+    }
+
+    try {
+      fs.writeFileSync(filePath, JSON.stringify(leads, null, 2));
+      res.json({ success: true, leads });
+    } catch {
+      res.status(500).json({ error: "Failed to save lead info" });
     }
   });
 

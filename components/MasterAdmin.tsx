@@ -17,6 +17,19 @@ interface MasterAdminProps {
   mode?: 'saas' | 'ledger';
 }
 
+interface Lead {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  location: string;
+  role: string;
+  score: number;
+  downloads: number;
+  date: string;
+  source?: string;
+}
+
 const MasterAdmin: React.FC<MasterAdminProps> = ({ 
   isDeveloper = false, 
   initialTab = 'nodes',
@@ -26,10 +39,12 @@ const MasterAdmin: React.FC<MasterAdminProps> = ({
     const saved = localStorage.getItem('vinetelligence_master_registry') || localStorage.getItem('vinea_master_registry');
     return saved ? JSON.parse(saved) : MOCK_REGISTRY;
   });
-  const [activeTab, setActiveTab] = useState<'nodes' | 'ledger' | 'security'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'nodes' | 'ledger' | 'security' | 'leads'>(initialTab as 'nodes' | 'ledger' | 'security' | 'leads');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [isLoadingLeads, setIsLoadingLeads] = useState(false);
   const [confirmModal, setConfirmModal] = useState<{
     show: boolean;
     title: string;
@@ -114,6 +129,21 @@ const MasterAdmin: React.FC<MasterAdminProps> = ({
         paymentService.getInvoices().then(setInvoices);
       });
   }, [registry]);
+
+  useEffect(() => {
+    if (activeTab === 'leads') {
+      setIsLoadingLeads(true);
+      fetch('/api/leads')
+        .then(res => res.json())
+        .then(data => {
+          if (Array.isArray(data)) {
+            setLeads(data);
+          }
+        })
+        .catch(err => console.error("Failed to load leads", err))
+        .finally(() => setIsLoadingLeads(false));
+    }
+  }, [activeTab]);
 
   const updateStatus = async (id: string, status: EstablishmentStatus) => {
     const performUpdate = async () => {
@@ -344,6 +374,7 @@ const MasterAdmin: React.FC<MasterAdminProps> = ({
              {mode === 'saas' ? (
                <>
                  <button onClick={() => setActiveTab('nodes')} className={`px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'nodes' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-400 hover:text-stone-600'}`}>Node Registry</button>
+                 <button onClick={() => setActiveTab('leads')} className={`px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'leads' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-400 hover:text-stone-600'}`}>Tracked Audits & Leads</button>
                  <button onClick={() => setActiveTab('security')} className={`px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${activeTab === 'security' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-400 hover:text-stone-600'}`}>Network Security</button>
                </>
              ) : (
@@ -585,6 +616,87 @@ const MasterAdmin: React.FC<MasterAdminProps> = ({
              </div>
           </div>
         )}
+
+        {activeTab === 'leads' && (
+           <div className="flex-1 p-12 overflow-y-auto custom-scrollbar space-y-8 flex flex-col">
+              <div className="flex justify-between items-end shrink-0">
+                 <div className="space-y-2">
+                    <h3 className="text-2xl font-serif font-bold text-stone-900 italic">Pre-Sales Lead Acquiring & Audit Downloads</h3>
+                    <p className="text-stone-500 text-sm italic font-medium">Tracks who downloaded the Operational self-assessment checklists or requested custom reports, including score outputs and access frequency measurements.</p>
+                 </div>
+                 <div className="flex bg-stone-100 p-1.5 rounded-xl border border-stone-200">
+                    <span className="text-[10px] uppercase font-black px-3 py-1 bg-white shadow-sm rounded-lg text-indigo-650">Active Campaign Grounding</span>
+                 </div>
+              </div>
+
+              {isLoadingLeads ? (
+                 <div className="flex-1 flex flex-col items-center justify-center space-y-4">
+                    <i className="fas fa-sync-alt animate-spin text-3xl text-indigo-500"></i>
+                    <p className="text-stone-400 font-mono text-xs">LOADING AUDITS REGISTRY...</p>
+                 </div>
+              ) : (
+                <div className="flex-1 bg-white border border-stone-200 rounded-[2rem] overflow-hidden flex flex-col min-h-0 min-w-0">
+                   <div className="overflow-x-auto overflow-y-auto custom-scrollbar flex-1">
+                      <table className="w-full text-left border-collapse min-w-[800px]">
+                         <thead className="bg-stone-100 sticky top-0 z-10 border-b border-stone-200">
+                            <tr className="text-[9px] font-black uppercase text-stone-400 tracking-widest">
+                               <th className="px-8 py-5">Establishment Details</th>
+                               <th className="px-8 py-5">Professional Contact</th>
+                               <th className="px-8 py-5 text-center">Friction Score</th>
+                               <th className="px-8 py-5 text-center">Download Multiplier</th>
+                               <th className="px-8 py-5">Telemetry Location</th>
+                               <th className="px-8 py-5">Registration Date</th>
+                            </tr>
+                         </thead>
+                         <tbody className="divide-y divide-stone-100 bg-white">
+                            {leads.map((lead: Lead) => (
+                               <tr key={lead.id} className="hover:bg-stone-50/70 transition-all">
+                                  <td className="px-8 py-6">
+                                     <div className="flex items-center gap-4">
+                                        <div className="w-9 h-9 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 font-black font-mono text-xs shadow-sm">
+                                           {lead.name ? lead.name[0].toUpperCase() : "A"}
+                                        </div>
+                                        <div>
+                                           <p className="text-sm font-bold text-stone-900">{lead.name}</p>
+                                           <p className="text-[10px] text-stone-400 font-mono uppercase tracking-wider">{lead.source || "Web Portal Download"}</p>
+                                        </div>
+                                     </div>
+                                  </td>
+                                  <td className="px-8 py-6">
+                                     <p className="text-xs font-bold text-stone-850">{lead.email}</p>
+                                     <p className="text-[10px] font-black uppercase text-indigo-600 mt-0.5">{lead.role || "Operator"}</p>
+                                  </td>
+                                  <td className="px-8 py-6 text-center">
+                                     <span className={`px-2.5 py-1 rounded-full text-[10px] font-black font-mono border shadow-sm ${
+                                        lead.score >= 80 ? 'bg-emerald-50 text-emerald-700 border-emerald-100' :
+                                        lead.score >= 50 ? 'bg-indigo-50 text-indigo-700 border-indigo-100' :
+                                        'bg-stone-100 text-stone-600 border-stone-200'
+                                     }`}>
+                                        {lead.score || 0}% AI Ready
+                                     </span>
+                                  </td>
+                                  <td className="px-8 py-6 text-center">
+                                     <div className="inline-flex items-center gap-2 bg-stone-100/80 px-3 py-1.5 rounded-xl border border-stone-200 font-mono font-black text-xs text-stone-800">
+                                        <i className="fas fa-file-arrow-down text-indigo-500"></i>
+                                        {lead.downloads || 1} Downloads
+                                     </div>
+                                  </td>
+                                  <td className="px-8 py-6 text-stone-600 text-xs italic font-medium">{lead.location}</td>
+                                  <td className="px-8 py-6 text-stone-400 text-[10px] font-mono">{lead.date ? new Date(lead.date).toLocaleDateString() : 'N/A'}</td>
+                               </tr>
+                            ))}
+                            {leads.length === 0 && (
+                               <tr>
+                                  <td colSpan={6} className="py-20 text-center text-stone-300 italic text-sm">No leads captured in current temporal sequence.</td>
+                               </tr>
+                            )}
+                         </tbody>
+                      </table>
+                   </div>
+                </div>
+              )}
+           </div>
+         )}
 
         {activeTab === 'security' && (
           <div className="flex-1 p-12 overflow-y-auto custom-scrollbar space-y-12">

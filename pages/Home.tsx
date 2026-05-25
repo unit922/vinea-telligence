@@ -116,8 +116,12 @@ const Home: React.FC<HomeProps> = ({ onEnterDemo, onStartOnboarding }) => {
                  <p className="text-[10px] font-black uppercase tracking-widest text-stone-400">Already a Partner?</p>
                  <button 
                    onClick={() => {
-                     if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence.live')) {
-                       window.location.href = 'https://vinea.live?mode=login';
+                     if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence')) {
+                       localStorage.setItem('platform_selected_app', 'vinetelligence');
+                        const hUrl = new URL(window.location.href);
+                        hUrl.searchParams.set('mode', 'login');
+                        window.history.replaceState({}, '', hUrl.toString());
+                        window.location.reload();
                        return;
                      }
                      onLogin?.();

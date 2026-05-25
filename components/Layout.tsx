@@ -285,6 +285,9 @@ const Layout: React.FC<LayoutProps> = ({
       { id: AppView.CONCIERGE, label: getBrandedTerm('guest_journey', restaurantProfile || undefined), icon: 'fa-concierge-bell', badge: alerts.upcomingGuests > 0 ? alerts.upcomingGuests : undefined },
       { id: AppView.STAFFING, label: getBrandedTerm('operations', restaurantProfile || undefined), icon: 'fa-gears', dot: alerts.opsAlert ? 'bg-indigo-500' : undefined },
       { id: AppView.FACILITY_ASSETS, label: getBrandedTerm('facility_assets', restaurantProfile || undefined), icon: 'fa-server' },
+      { id: AppView.DISPATCH, label: getBrandedTerm('dispatch', restaurantProfile || undefined), icon: 'fa-comments', color: 'text-orange-500' },
+      { id: AppView.INTEGRATION_HUB, label: getBrandedTerm('integration_hub', restaurantProfile || undefined), icon: 'fa-box-open', color: 'text-purple-400' },
+      { id: AppView.TREND_INTELLIGENCE, label: getBrandedTerm('trend_intelligence', restaurantProfile || undefined), icon: 'fa-arrow-trend-up', color: 'text-cyan-400' },
     ];
 
     allViews.forEach(view => {

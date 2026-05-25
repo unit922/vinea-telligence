@@ -99,8 +99,12 @@ const Layout: React.FC<LayoutProps> = ({ children, onEnterDemo, onStartOnboardin
           <div className="flex items-center gap-4">
             <button 
               onClick={() => {
-                if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence.live')) {
-                  window.location.href = 'https://vinea.live?mode=login';
+                if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence')) {
+                  localStorage.setItem('platform_selected_app', 'vinetelligence');
+                  const newUrl = new URL(window.location.href);
+                  newUrl.searchParams.set('mode', 'login');
+                  window.history.replaceState({}, '', newUrl.toString());
+                  window.location.reload();
                   return;
                 }
                 onLogin?.();
@@ -157,8 +161,12 @@ const Layout: React.FC<LayoutProps> = ({ children, onEnterDemo, onStartOnboardin
                 ))}
                 <button 
                   onClick={() => {
-                    if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence.live')) {
-                      window.location.href = 'https://vinea.live?mode=login';
+                    if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence')) {
+                      localStorage.setItem('platform_selected_app', 'vinetelligence');
+                      const newUrl = new URL(window.location.href);
+                      newUrl.searchParams.set('mode', 'login');
+                      window.history.replaceState({}, '', newUrl.toString());
+                      window.location.reload();
                       return;
                     }
                     onLogin?.();
@@ -244,15 +252,19 @@ const Layout: React.FC<LayoutProps> = ({ children, onEnterDemo, onStartOnboardin
           <div>
             <h5 className="text-[10px] font-black uppercase tracking-widest text-stone-900 mb-10">Ecosystem</h5>
             <div className="flex flex-col gap-6 text-sm font-bold text-stone-400">
-              {typeof window !== 'undefined' && window.location.hostname.includes('vinea.live') ? (
+              {typeof window !== 'undefined' && window.location.hostname.includes('vinea') ? (
                 <a href="https://vinetelligence.live" className="hover:text-indigo-600">Marketing site</a>
               ) : (
                 <a href="https://vinea.live" className="hover:text-indigo-600">Vinea App Platform</a>
               )}
               <button 
                 onClick={() => {
-                  if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence.live')) {
-                    window.location.href = 'https://vinea.live?mode=login';
+                  if (typeof window !== 'undefined' && window.location.hostname.includes('vinetelligence')) {
+                    localStorage.setItem('platform_selected_app', 'vinetelligence');
+                    const newUrl = new URL(window.location.href);
+                    newUrl.searchParams.set('mode', 'login');
+                    window.history.replaceState({}, '', newUrl.toString());
+                    window.location.reload();
                     return;
                   }
                   onLogin?.();

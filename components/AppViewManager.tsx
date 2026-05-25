@@ -25,6 +25,9 @@ import SustainabilityNode from './operations/SustainabilityNode';
 import RevenueOptimizer from './operations/RevenueOptimizer';
 import SentimentIntelligence from './operations/SentimentIntelligence';
 import ExperienceSentinel from './operations/ExperienceSentinel';
+import OmnichannelDispatchDesk from './OmnichannelDispatchDesk';
+import IntegrationHubView from './IntegrationHubView';
+import { TrendIntelligenceNode } from './TrendIntelligenceNode';
 
 // Settings Sub-components
 import GeneralSettings from './settings/GeneralSettings';
@@ -258,6 +261,12 @@ const ViewManager: React.FC<ViewManagerProps> = ({
           inventory={inventory}
         />
       );
+    case AppView.DISPATCH:
+      return <OmnichannelDispatchDesk />;
+    case AppView.INTEGRATION_HUB:
+      return <IntegrationHubView />;
+    case AppView.TREND_INTELLIGENCE:
+      return <TrendIntelligenceNode />;
     case AppView.ESTABLISHMENT_ADMIN:
       return (
         <EstablishmentAdmin 
