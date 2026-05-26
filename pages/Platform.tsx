@@ -4,6 +4,7 @@ import ComparisonMatrix from "../components/ComparisonMatrix";
 import PartnerNetwork from "../components/PartnerNetwork";
 import BlogSection from "../components/BlogSection";
 import jsPDF from "jspdf";
+import { getPublicBrand } from "../utils/branding";
 
 interface PlatformProps {
   onEnterDemo?: () => void;
@@ -14,6 +15,9 @@ const Platform: React.FC<PlatformProps> = ({
   onEnterDemo,
   onStartOnboarding,
 }) => {
+  const brand = getPublicBrand();
+  const primaryText = brand.theme === 'vinea' ? 'text-amber-600' : 'text-indigo-600';
+
   const navigate = useNavigate();
 
   // Hospitality Audit Lead Form & Quiz States
@@ -36,6 +40,155 @@ const Platform: React.FC<PlatformProps> = ({
   const [auditSent, setAuditSent] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const [primaryBottleneck, setPrimaryBottleneck] = useState("");
+
+  const handleDownloadBlankAuditPDF = () => {
+    try {
+      const doc = new jsPDF("p", "mm", "a4");
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 20;
+      const printableWidth = pageWidth - margin * 2;
+      let yPos = 25;
+
+      const brandHue = brand.theme === 'vinea' ? { r: 217, g: 119, b: 6 } : { r: 79, g: 70, b: 229 };
+
+      // Top Accent
+      doc.setFillColor(brandHue.r, brandHue.g, brandHue.b);
+      doc.rect(margin, yPos, printableWidth, 4, "F");
+      yPos += 12;
+
+      // Title
+      doc.setFont("Helvetica", "bold");
+      doc.setFontSize(20);
+      doc.setTextColor(15, 23, 42);
+      doc.text(`${brand.name.toUpperCase()} OPERATIONAL AUDIT`, margin, yPos);
+      yPos += 7;
+
+      // Subtitle
+      doc.setFont("Helvetica", "oblique");
+      doc.setFontSize(10);
+      doc.setTextColor(brandHue.r, brandHue.g, brandHue.b);
+      doc.text(
+        "Offline Hospitality Assessment Sheet & Friction Metrics Tracker",
+        margin,
+        yPos
+      );
+      yPos += 12;
+
+      // Guidance Box
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.rect(margin, yPos, printableWidth, 24, "FD");
+
+      doc.setFont("Helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      const descLines = doc.splitTextToSize(
+        `This offline self-assessment checklist helps venue owners, general managers, and sommeliers track operational friction. Walk your floor, talk with your staff, and give your current systems a clear rating from 1 (fully automated or simple) to 5 (extreme headache, lost sales, or manual bottlenecks). Once finished, enter your scores online to get your digital Playbook.`,
+        printableWidth - 10
+      );
+      descLines.forEach((line: string) => {
+        doc.text(line, margin + 5, yPos + 6);
+        yPos += 4.5;
+      });
+      yPos += 14;
+
+      // Profile Section
+      doc.setFont("Helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text("PART 1: ESTABLISHMENT BASIC PROFILE", margin, yPos);
+      yPos += 8;
+
+      doc.setFont("Helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(71, 85, 105);
+      const fields = [
+        "1. Venue/Establishment Name: ____________________________________________________",
+        "2. Weekly Sales & Guest Volume (covers): _________________________________________",
+        "3. Cooking POS / Register Software (e.g. Toast, Lightspeed): ______________________",
+        "4. Floor Reservation App (e.g. Resy, OpenTable): __________________________________",
+        "5. Cellar Inventory Method (e.g. Excel, Paper Ledger): ___________________________"
+      ];
+      fields.forEach((f) => {
+        doc.text(f, margin, yPos);
+        yPos += 7;
+      });
+      yPos += 4;
+
+      // Check height before printing Part 2
+      if (yPos > 230) {
+        doc.addPage();
+        yPos = 25;
+      }
+
+      // Diagnostic Items Section
+      doc.setFont("Helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text("PART 2: LOCAL FRICTION METRICS DIAGNOSTICS", margin, yPos);
+      yPos += 8;
+
+      const frictionItems = [
+        {
+          title: "1. Slow Bottle Counts (Counting Stock by Hand) [1 to 5]",
+          detail: "Your managers or staff have to walk through the cellar with a clipboard, counting wine bottles one by one, or typing numbers laboriously into spreadsheets. Wastes hours of shift time."
+        },
+        {
+          title: "2. Ordering Drinks Based on Guesswork [1 to 5]",
+          detail: "When it is time to buy more wine or drinks, you guess what to order based on 'feeling' rather than upcoming table reservations, party sizes, wine pairings, or weather forecasts."
+        },
+        {
+          title: "3. Pouring Waste & Untracked Depletion [1 to 5]",
+          detail: "How often opened wines, spillages, or free custom samples get poured without any transaction recorded on your cash registers. Directly drains premium sales margins."
+        },
+        {
+          title: "4. Missing Guest Taste Preferences [1 to 5]",
+          detail: "Do floor waitstaff know returning guests' custom grape choices, food allergies, and historical bottle spend averages instantly at table-side?"
+        },
+        {
+          title: "5. Forgotten or Weak Guest Follow-ups [1 to 5]",
+          detail: "You either send zero follow-up messages, or you send rare, generic email newsletter blasts to everyone on your marketing list, regardless of what they order or prefer."
+        },
+        {
+          title: "6. Unprepared Waitstaff Floor Nervousness [1 to 5]",
+          detail: "How often floor servers feel nervous, stressed, or freeze up when a guest asks for premium custom wine pairings or complex bottle recommendations at the table."
+        }
+      ];
+
+      frictionItems.forEach((item) => {
+        if (yPos > 250) {
+          doc.addPage();
+          yPos = 25;
+        }
+
+        doc.setFont("Helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(item.title, margin, yPos);
+        
+        doc.setFont("Helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(148, 163, 184);
+        doc.text("SCORE [1–5]: _____ ", margin + printableWidth - 36, yPos);
+
+        yPos += 4.5;
+        
+        doc.setFont("Helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        const itemLines = doc.splitTextToSize(item.detail, printableWidth - 5);
+        itemLines.forEach((line: string) => {
+          doc.text(line, margin, yPos);
+          yPos += 4;
+        });
+        yPos += 5.5;
+      });
+
+      doc.save(`${brand.name.replace(/\s+/g, "_")}_Hospitality_Self_Audit_Sheet.pdf`);
+    } catch (err) {
+      console.error("Error drawing blank PDF:", err);
+    }
+  };
   return (
     <div className="pt-24 min-h-screen bg-white">
       {/* Hero Section */}
@@ -332,11 +485,11 @@ const Platform: React.FC<PlatformProps> = ({
       >
         <div className="max-w-4xl mx-auto space-y-16">
           <div className="text-center space-y-4">
-            <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-indigo-600">
+            <h2 className={`text-[10px] font-black uppercase tracking-[0.4em] ${primaryText}`}>
               Dynamic Discovery
             </h2>
             <h3 className="text-4xl md:text-5xl font-serif font-black italic text-stone-900 leading-tight">
-              Hospitality Operational Audit & AI Assessment
+              {brand.name} Operational Audit & AI Assessment
             </h3>
             <p className="text-stone-500 max-w-2xl mx-auto text-base italic leading-relaxed">
               Evaluate your establishment's current operational friction. Submit
@@ -344,6 +497,15 @@ const Platform: React.FC<PlatformProps> = ({
               instantly download a curated tactical playbook mapped directly to
               your bottlenecks.
             </p>
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={handleDownloadBlankAuditPDF}
+                className="inline-flex items-center gap-2 px-6 py-2.5 text-[10px] font-black uppercase tracking-widest text-stone-800 bg-stone-100 hover:bg-stone-200 rounded-full transition-all active:scale-95 border border-stone-200 shadow-sm cursor-pointer"
+              >
+                <i className="fas fa-file-pdf text-red-600 text-sm"></i> Download Blank Audit Checklist (PDF)
+              </button>
+            </div>
           </div>
 
           {!leadSubmitted ? (
@@ -360,13 +522,13 @@ const Platform: React.FC<PlatformProps> = ({
                 setReportedScore(computedScore);
 
                 const questionsList = [
-                  { key: "Cellar & Inventory Counts Lag", val: q1 },
-                  { key: "Predictive Demand & Forecasting Accuracy", val: q2 },
-                  { key: "First-Party Guest Palate Knowledge", val: q3 },
-                  { key: "Outreach Campaign Automation Cycles", val: q4 },
-                  { key: "Service Zone Table & Seating Pacing", val: q5 },
+                  { key: "Slow Bottle Counts (Counting Stock by Hand)", val: q1 },
+                  { key: "Ordering Drinks Based on Guesswork", val: q2 },
+                  { key: "Pouring Waste & Untracked Depletion", val: q3 },
+                  { key: "Missing Guest Taste Preferences", val: q4 },
+                  { key: "Forgotten or Weak Guest Follow-ups", val: q5 },
                   {
-                    key: "Roster Deployments & Dynamic Labor Optimization",
+                    key: "Unprepared Waitstaff Floor Nervousness",
                     val: q6,
                   },
                 ];
@@ -495,38 +657,38 @@ const Platform: React.FC<PlatformProps> = ({
                 <div className="space-y-8">
                   {[
                     {
-                      label: "Manual Cellar Count & Inventory Lag",
-                      desc: "How tedious, slow or error-prone is your drink stock counts and cellar adjustments?",
+                      label: "Slow Bottle Counts (Counting Stock by Hand)",
+                      desc: "How tedious, slow or error-prone is your clipboard wine-counting at the end of a long dinner shift?",
                       value: q1,
                       setter: setQ1,
                     },
                     {
-                      label: "Predictive Ordering Accuracy",
-                      desc: "Do you guess restock velocities vs. calculating them from historic turn rates and weather forecasts?",
+                      label: "Ordering Drinks Based on Guesswork",
+                      desc: "Do you restock bottles by 'gut feeling' rather than upcoming table reservations, wine pairings, and weather trends?",
                       value: q2,
                       setter: setQ2,
                     },
                     {
-                      label: "First-Party Guest Palate Knowledge",
-                      desc: "Do staff know returning guests' custom tasting preferences and historical spends instantly?",
+                      label: "Pouring Waste & Untracked Depletion",
+                      desc: "How often do opened wines, spillages, or free custom tasting samples get poured without any record on your registers?",
                       value: q3,
                       setter: setQ3,
                     },
                     {
-                      label: "Active Targeted Campaign Outreach",
-                      desc: "Do you run static email blasts rather than segment-targeted, automated guest outreach cycles?",
+                      label: "Missing Guest Taste Preferences",
+                      desc: "Do floor waitstaff know returning guests' custom grape choices, bottle spend averages, and allergies instantly table-side?",
                       value: q4,
                       setter: setQ4,
                     },
                     {
-                      label: "Floor Service Pacing & Flow Coordination",
-                      desc: "How often do back-of-house pacing issues clash with front-of-house table turn times?",
+                      label: "Forgotten or Weak Guest Follow-ups",
+                      desc: "Do you send rare, generic email newsletter blasts to everyone, rather than small customized invitations they love?",
                       value: q5,
                       setter: setQ5,
                     },
                     {
-                      label: "Roster Scheduling & Dynamic Labor Alignment",
-                      desc: "How difficult is it to shift operational roster assignments during unpredictable rushes?",
+                      label: "Unprepared Waitstaff Floor Nervousness",
+                      desc: "How often do newly hired servers feel stressed or freeze when a guest asks for premium wine recommendations?",
                       value: q6,
                       setter: setQ6,
                     },
@@ -651,8 +813,10 @@ const Platform: React.FC<PlatformProps> = ({
                               const printableWidth = pageWidth - margin * 2;
                               let yPos = 25;
 
+                              const brandHue = brand.theme === 'vinea' ? { r: 217, g: 119, b: 6 } : { r: 79, g: 70, b: 229 };
+
                               // Top accent line
-                              doc.setFillColor(79, 70, 229); // indigo
+                              doc.setFillColor(brandHue.r, brandHue.g, brandHue.b);
                               doc.rect(margin, yPos, printableWidth, 4, "F");
                               yPos += 12;
 
@@ -660,15 +824,15 @@ const Platform: React.FC<PlatformProps> = ({
                               doc.setFont("Helvetica", "bold");
                               doc.setFontSize(22);
                               doc.setTextColor(15, 23, 42);
-                              doc.text("VINETELLIGENCE AI", margin, yPos);
+                              doc.text(`${brand.name.toUpperCase()} AI`, margin, yPos);
                               yPos += 7;
 
                               // Subtitle
                               doc.setFont("Helvetica", "oblique");
                               doc.setFontSize(10);
-                              doc.setTextColor(79, 70, 229);
+                              doc.setTextColor(brandHue.r, brandHue.g, brandHue.b);
                               doc.text(
-                                "Hospitality Operational Audit & AI Optimization Strategy",
+                                `${brand.theme === 'vinea' ? 'Fine Wine & Hospitality Service Intelligence Playbook' : 'Hospitality Operational Audit & AI Optimization Strategy'}`,
                                 margin,
                                 yPos
                               );
@@ -752,7 +916,7 @@ const Platform: React.FC<PlatformProps> = ({
 
                               doc.setFont("Helvetica", "bold");
                               doc.setFontSize(26);
-                              doc.setTextColor(79, 70, 229);
+                              doc.setTextColor(brandHue.r, brandHue.g, brandHue.b);
                               doc.text(
                                 `${reportedScore}%`,
                                 margin + printableWidth - 32,
@@ -789,7 +953,7 @@ const Platform: React.FC<PlatformProps> = ({
                               doc.setFontSize(9.5);
                               doc.setTextColor(15, 23, 42);
                               const truncatedBottleneck =
-                                primaryBottleneck || "Manual Cellar Count & Inventory Lag";
+                                primaryBottleneck || "Slow Bottle Counts (Counting Stock by Hand)";
                               doc.text(
                                 `"${truncatedBottleneck}" leads your friction metrics.`,
                                 margin + 56,
@@ -800,12 +964,12 @@ const Platform: React.FC<PlatformProps> = ({
                               doc.setFontSize(8.5);
                               doc.setTextColor(127, 29, 29);
                               doc.text(
-                                `Recommendation Strategy: Active deployment of Vinetelligence ${
-                                  primaryBottleneck.includes("Cellar") ||
-                                  primaryBottleneck.includes("Inventory")
+                                `Recommendation Strategy: Active deployment of ${brand.name} ${
+                                  primaryBottleneck.includes("Counts") ||
+                                  primaryBottleneck.includes("Counts")
                                     ? "AI Inventory Node"
-                                    : primaryBottleneck.includes("Outreach") ||
-                                      primaryBottleneck.includes("Campaign")
+                                    : primaryBottleneck.includes("Follow-ups") ||
+                                      primaryBottleneck.includes("Preferences")
                                       ? "Guest Outreach Desk"
                                       : "Dynamic Operations Management"
                                 } protocol.`,
@@ -827,34 +991,34 @@ const Platform: React.FC<PlatformProps> = ({
 
                               const metricsData = [
                                 {
-                                  label: "Bottle Hand Counts & Cellar Inventory Lag",
+                                  label: "Slow Bottle Counts (Counting Stock by Hand)",
                                   score: q1,
-                                  desc: "How slow, manual and tedious your wine and beverage inventory logging feels",
+                                  desc: "Counting wine bottles one by one or typing numbers laboriously into spreadsheets.",
                                 },
                                 {
-                                  label: "Smart Ordering & Demand Forecast Accuracy",
+                                  label: "Ordering Drinks Based on Guesswork",
                                   score: q2,
-                                  desc: "Using guessing vs calculation based on upcoming reservations and local weather",
+                                  desc: "Restocking bottles by 'gut feeling' rather than reservation pace and weather trends.",
                                 },
                                 {
-                                  label: "Palate Data & Knowing VIP Taste Preferences",
+                                  label: "Pouring Waste & Untracked Depletion",
                                   score: q3,
-                                  desc: "Your staff knowing returning guests favorite varietals and spends instantly",
+                                  desc: "Opened bottles, spillages, or free custom samples poured without any cash register entry.",
                                 },
                                 {
-                                  label: "Active Message Campaigns & Automated Outreach",
+                                  label: "Missing Guest Taste Preferences",
                                   score: q4,
-                                  desc: "Sending generic announcements vs dynamic personal retention messages",
+                                  desc: "Servers not knowing returning guests' favorite grape choices or average bottle spends.",
                                 },
                                 {
-                                  label: "Floor Seating, Pacing & Kitchen Flow Coordination",
+                                  label: "Forgotten or Weak Guest Follow-ups",
                                   score: q5,
-                                  desc: "How front-of-house table turns connect with back-of-house service pacing",
+                                  desc: "Sending rare, generic marketing emails rather than warm customized invites.",
                                 },
                                 {
-                                  label: "Roster Shifts & Quick Capacity Adjustments",
+                                  label: "Unprepared Waitstaff Floor Nervousness",
                                   score: q6,
-                                  desc: "Ease of swapping server floor-maps during unpredicted peak hours",
+                                  desc: "Newly hired staff feeling stressed to suggest custom vintage wine pairings.",
                                 },
                               ];
 
@@ -905,11 +1069,11 @@ const Platform: React.FC<PlatformProps> = ({
                               });
 
                               // New page or offset for steps
-                              if (yPos > 200) {
+                              if (yPos > 180) {
                                 doc.addPage();
                                 yPos = 20;
                               } else {
-                                yPos += 4;
+                                yPos += 6;
                               }
 
                               doc.setFont("Helvetica", "bold");
@@ -920,30 +1084,30 @@ const Platform: React.FC<PlatformProps> = ({
 
                               const steps = [
                                 {
-                                  title: `Step 1: Tackle your primary bottleneck ("${primaryBottleneck}")`,
-                                  detail: `Based on your highest score, you can instantly eliminate core revenue loss by activating real-time synchronization. Syncing your register software logs (e.g. Toast, Lightspeed) directly with a dynamic Vinetelligence database stops cellar loss within 48 hours and provides instantaneous on-desk recommendations.`,
+                                  title: `Step 1: Focus on your biggest problem: "${primaryBottleneck}"`,
+                                  detail: `To instantly stop losing money, we recommend connecting your point-of-sale register (like Toast, Square, or Lightspeed) directly with your live digital inventory database. This simple step connects real-time sales data to your physical cellar stock automatically. It stops wine bottle loss within 48 hours, warns you beforehand when item counts are running low, and completely eliminates the daily headache of doing tedious bottle hand-counts at the end of long shifts. Your service managers can finally look at a clean on-screen dashboard and know exactly what is on the shelves right now.`,
                                 },
                                 {
-                                  title: "Step 2: Streamline Team Training & Sommelier Operations",
+                                  title: "Step 2: Equip Foot Staff with Instant Pocket Helpers",
                                   detail:
-                                    "Allow floor staff to utilize Vinetelligence Assistant search logs during table-side wine inquiries. This pocket-level Sommelier aid replaces standard training cards and elevates single-server guest interaction value immediately.",
+                                    `Instead of printing thick beverage manuals or doing long training sessions with paper flashcards, let your floor servers use active mobile search utilities right at the table. When a guest asks a tough question about a vintage wine or requests a custom pairing recommendation, staff can type a quick keyword into their pocket assistant. They get simple wine facts, flavor notes, price ranges, and food pairing tips instantly. This builds confidence, speeds up floor table-turns, and allows any server to sell premium bottles and deliver high-end guest experiences on their very first shift.`,
                                 },
                                 {
-                                  title: "Step 3: Establish Automated Customer Outreach Campaigns",
+                                  title: "Step 3: Switch to Highly Personal Automated Guest Invites",
                                   detail:
-                                    "Transition away from sending bulk messages. Vinetelligence triggers personalized retention invitations based on exact tasting history, driving repeat booking loyalty without spamming.",
+                                    `Stop sending boring, generic email blasts to everyone on your marketing list. Instead, use automated follow-up rules triggered by what your guests actually ordered in the past. For example, when a new shipment of fine wine or premium drinks arrives in your cellar, the system can automatically send a warm, personal SMS or email invitation only to guests who previously ordered those exact types or bottles. This creates a deeply thoughtful VIP feeling, secures repeat bookings on empty weeknights, and respects your customers' inboxes without sending annoying spam.`,
                                 },
                               ];
 
                               steps.forEach((step) => {
-                                if (yPos > 260) {
+                                if (yPos > 245) {
                                   doc.addPage();
                                   yPos = 20;
                                 }
 
                                 doc.setFont("Helvetica", "bold");
                                 doc.setFontSize(10);
-                                doc.setTextColor(79, 70, 229);
+                                doc.setTextColor(brandHue.r, brandHue.g, brandHue.b);
                                 doc.text(step.title, margin, yPos);
                                 yPos += 4.5;
 
@@ -963,7 +1127,7 @@ const Platform: React.FC<PlatformProps> = ({
                                   yPos += 4;
                                 });
 
-                                yPos += 5;
+                                yPos += 6;
                               });
 
                               // Legal Footer

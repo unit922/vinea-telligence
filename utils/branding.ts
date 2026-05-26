@@ -228,3 +228,74 @@ export const getAestheticExplanation = (term: string): string => {
   };
   return explanations[term] || "";
 };
+
+export interface PublicBrand {
+  name: string;
+  shortName: string;
+  tagline: string;
+  description: string;
+  primaryColor: string; // Tailwind color class stem (e.g. indigo vs amber)
+  accentColor: string;
+  bgGradient: string;
+  theme: 'vinetelligence' | 'vinea';
+}
+
+export const getPublicBrand = (): PublicBrand => {
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+  const storedApp = typeof window !== 'undefined' ? localStorage.getItem('platform_selected_app') : '';
+  
+  // 1. Production hostnames ALWAYS take absolute priority to prevent multi-tenant app crossover
+  if (hostname.includes('vinetelligence.live')) {
+    return {
+      name: "Vinetelligence",
+      shortName: "Vinetelligence",
+      tagline: "AI-Powered Operating System for Beverage Operations",
+      description: "Vinetelligence: A comprehensive AI-powered system for restaurant and beverage operations. Specialized in beverage intelligence, predictive inventory, and neural training protocols.",
+      primaryColor: "indigo",
+      accentColor: "indigo",
+      bgGradient: "from-indigo-950/20 to-slate-900/10",
+      theme: 'vinetelligence'
+    };
+  }
+
+  if (hostname.includes('vinea.live')) {
+    return {
+      name: "Vinea AI",
+      shortName: "Vinea",
+      tagline: "Fine Wine & Hospitality Service Intelligence",
+      description: "Vinea AI: Modern Hospitality Operating System. Unified guest operations, live cellar inventory synchronizations, and neural service guidelines.",
+      primaryColor: "amber",
+      accentColor: "amber",
+      bgGradient: "from-amber-950/20 to-stone-900/10",
+      theme: 'vinea'
+    };
+  }
+
+  // 2. Dev / Sandbox Fallback using storedApp
+  const isVinea = hostname.includes('vinea') || storedApp === 'vinea';
+
+  if (isVinea) {
+    return {
+      name: "Vinea AI",
+      shortName: "Vinea",
+      tagline: "Fine Wine & Hospitality Service Intelligence",
+      description: "Vinea AI: Modern Hospitality Operating System. Unified guest operations, live cellar inventory synchronizations, and neural service guidelines.",
+      primaryColor: "amber",
+      accentColor: "amber",
+      bgGradient: "from-amber-950/20 to-stone-900/10",
+      theme: 'vinea'
+    };
+  }
+
+  return {
+    name: "Vinetelligence",
+    shortName: "Vinetelligence",
+    tagline: "AI-Powered Operating System for Beverage Operations",
+    description: "Vinetelligence: A comprehensive AI-powered system for restaurant and beverage operations. Specialized in beverage intelligence, predictive inventory, and neural training protocols.",
+    primaryColor: "indigo",
+    accentColor: "indigo",
+    bgGradient: "from-indigo-950/20 to-slate-900/10",
+    theme: 'vinetelligence'
+  };
+};
+

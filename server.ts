@@ -545,6 +545,145 @@ async function startServer() {
     }
   });
 
+  // --- Mews Client API Proxy ---
+  app.get("/api/mews/status", (req, res) => {
+    const endpoint = req.header('x-mews-endpoint') || process.env.MEWS_API_ENDPOINT || 'api.mews.com';
+    const clientToken = req.header('x-mews-client-token') || process.env.MEWS_CLIENT_TOKEN;
+    const accessToken = req.header('x-mews-access-token') || process.env.MEWS_ACCESS_TOKEN;
+
+    const isConfigured = !!(clientToken && accessToken);
+    res.json({
+      configured: isConfigured,
+      status: isConfigured ? "Online" : "Awaiting Credentials",
+      endpoint: endpoint,
+    });
+  });
+
+  app.post("/api/mews/customers/get", async (req, res) => {
+    const endpoint = req.header('x-mews-endpoint') || process.env.MEWS_API_ENDPOINT || 'api.mews.com';
+    const clientToken = req.header('x-mews-client-token') || process.env.MEWS_CLIENT_TOKEN;
+    const accessToken = req.header('x-mews-access-token') || process.env.MEWS_ACCESS_TOKEN;
+
+    if (!clientToken || !accessToken) {
+      return res.status(400).json({ error: "Mews ClientToken or AccessToken is missing from credentials." });
+    }
+
+    if (clientToken.startsWith('mock_') || accessToken.startsWith('mock_') || clientToken === 'demo' || accessToken === 'demo') {
+      return res.json({
+        Customers: [
+          { Id: "cust-001", FirstName: "Marcus", LastName: "Vanderbilt", Email: "marcus.vanderbilt@grandmanor.com" },
+          { Id: "cust-002", FirstName: "Elena", LastName: "Rostova", Email: "elena.r@luxurytravel.org" },
+          { Id: "cust-003", FirstName: "test@vinetelligence.ai", LastName: "Test Node", Email: "test@vinetelligence.ai" }
+        ]
+      });
+    }
+
+    try {
+      const url = `https://${endpoint.replace(/https?:\/\//, '')}/api/connector/v1/customers/get`;
+      const mewsResponse = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ClientToken: clientToken,
+          AccessToken: accessToken,
+          ...req.body
+        })
+      });
+
+      if (!mewsResponse.ok) {
+        const errorText = await mewsResponse.text();
+        return res.status(mewsResponse.status).json({ error: `Mews PMS returned: ${errorText}` });
+      }
+
+      const data = await mewsResponse.json();
+      res.json(data);
+    } catch (error: unknown) {
+      const err = error as { message?: string };
+      res.status(500).json({ error: `Mews Gateway proxy error: ${err.message || String(error)}` });
+    }
+  });
+
+  app.post("/api/mews/reservations/get", async (req, res) => {
+    const endpoint = req.header('x-mews-endpoint') || process.env.MEWS_API_ENDPOINT || 'api.mews.com';
+    const clientToken = req.header('x-mews-client-token') || process.env.MEWS_CLIENT_TOKEN;
+    const accessToken = req.header('x-mews-access-token') || process.env.MEWS_ACCESS_TOKEN;
+
+    if (!clientToken || !accessToken) {
+      return res.status(400).json({ error: "Mews ClientToken or AccessToken is missing." });
+    }
+
+    if (clientToken.startsWith('mock_') || accessToken.startsWith('mock_') || clientToken === 'demo' || accessToken === 'demo') {
+      return res.json({
+        Reservations: [
+          { Id: "res-001", CustomerId: "cust-001", StartUtc: "2026-05-26T18:00:00Z", EndUtc: "2026-05-30T11:00:00Z", Status: "CheckedIn" },
+          { Id: "res-002", CustomerId: "cust-002", StartUtc: "2026-05-27T15:00:00Z", EndUtc: "2026-05-29T10:00:00Z", Status: "Confirmed" }
+        ]
+      });
+    }
+
+    try {
+      const url = `https://${endpoint.replace(/https?:\/\//, '')}/api/connector/v1/reservations/get`;
+      const mewsResponse = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ClientToken: clientToken,
+          AccessToken: accessToken,
+          ...req.body
+        })
+      });
+
+      if (!mewsResponse.ok) {
+        const errorText = await mewsResponse.text();
+        return res.status(mewsResponse.status).json({ error: `Mews PMS returned: ${errorText}` });
+      }
+
+      const data = await mewsResponse.json();
+      res.json(data);
+    } catch (error: unknown) {
+      const err = error as { message?: string };
+      res.status(500).json({ error: `Mews Gateway proxy error: ${err.message || String(error)}` });
+    }
+  });
+
+  app.post("/api/mews/orders/add", async (req, res) => {
+    const endpoint = req.header('x-mews-endpoint') || process.env.MEWS_API_ENDPOINT || 'api.mews.com';
+    const clientToken = req.header('x-mews-client-token') || process.env.MEWS_CLIENT_TOKEN;
+    const accessToken = req.header('x-mews-access-token') || process.env.MEWS_ACCESS_TOKEN;
+
+    if (!clientToken || !accessToken) {
+      return res.status(400).json({ error: "Mews Credentials missing." });
+    }
+
+    if (clientToken.startsWith('mock_') || accessToken.startsWith('mock_') || clientToken === 'demo' || accessToken === 'demo') {
+      return res.json({ success: true, OrderId: `ord-${Date.now()}`, Status: "Processed" });
+    }
+
+    try {
+      const url = `https://${endpoint.replace(/https?:\/\//, '')}/api/connector/v1/orders/add`;
+      const mewsResponse = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ClientToken: clientToken,
+          AccessToken: accessToken,
+          ...req.body
+        })
+      });
+
+      if (!mewsResponse.ok) {
+        const errorText = await mewsResponse.text();
+        return res.status(mewsResponse.status).json({ error: `Mews PMS returned: ${errorText}` });
+      }
+
+      const data = await mewsResponse.json();
+      res.json(data);
+    } catch (error: unknown) {
+      const err = error as { message?: string };
+      res.status(500).json({ error: `Mews Gateway proxy error: ${err.message || String(error)}` });
+    }
+  });
+
   // GET /api/leads - Retrieve tracked leads
   app.get("/api/leads", (req, res) => {
     const filePath = path.join(process.cwd(), "leads_registry.json");

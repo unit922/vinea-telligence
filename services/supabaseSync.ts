@@ -6,6 +6,32 @@ import { ensureISOString } from '../utils';
 let supabaseInstance: SupabaseClient | null = null;
 let currentConfig: { url: string, anonKey: string } | null = null;
 
+// Throttling function to prevent rapid back-to-back API calls from Postgres subscriptions
+export function throttle<Args extends unknown[], Return>(
+  func: (...args: Args) => Return,
+  limit: number
+): (...args: Args) => void {
+  let inThrottle = false;
+  let lastArgs: Args | null = null;
+  
+  return (...args: Args) => {
+    if (!inThrottle) {
+      func(...args);
+      inThrottle = true;
+      setTimeout(() => {
+        inThrottle = false;
+        if (lastArgs) {
+          const nextArgs = lastArgs;
+          lastArgs = null;
+          func(...nextArgs);
+        }
+      }, limit);
+    } else {
+      lastArgs = args;
+    }
+  };
+}
+
 export const isLocalEnvironment = () => {
   if (typeof window === 'undefined') return true;
   return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -722,6 +748,16 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase || !isValidUUID(restaurantId)) return () => {};
 
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.pullAssignments(restaurantId);
+        callback(data);
+      } catch (e) {
+        console.error("Vinetelligence: Error in assignments throttled subscription update", e);
+      }
+    }, 10000); // 10s throttle
+
     const channel = supabase
       .channel(`staff_assignments:${restaurantId}`)
       .on('postgres_changes', { 
@@ -729,13 +765,8 @@ export const supabaseSync = {
         schema: 'public', 
         table: 'staff_assignments',
         filter: `restaurant_id=eq.${restaurantId}`
-      }, async () => {
-        try {
-          const data = await this.pullAssignments(restaurantId);
-          callback(data);
-        } catch (e) {
-          console.error("Vinetelligence: Error in assignments subscription update", e);
-        }
+      }, () => {
+        throttledPull();
       })
       .subscribe();
 
@@ -921,15 +952,20 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase) return () => {};
     
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.pullRegistry();
+        callback(data);
+      } catch (e) {
+        console.error("Vinetelligence: Error in registry throttled subscription update", e);
+      }
+    }, 20000); // 20s throttle
+
     const channel = supabase
       .channel('public:restaurants')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'restaurants' }, async () => {
-        try {
-          const data = await this.pullRegistry();
-          callback(data);
-        } catch (e) {
-          console.error("Vinetelligence: Error in registry subscription update", e);
-        }
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'restaurants' }, () => {
+        throttledPull();
       })
       .subscribe();
       
@@ -942,6 +978,16 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase || !isValidUUID(restaurantId)) return () => {};
     
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.pullOrders(restaurantId);
+        callback(data);
+      } catch (e) {
+        console.error("Vinetelligence: Error in orders throttled subscription update", e);
+      }
+    }, 10000); // 10s throttle
+
     const channel = supabase
       .channel(`public:orders:${restaurantId}`)
       .on('postgres_changes', { 
@@ -949,13 +995,8 @@ export const supabaseSync = {
         schema: 'public', 
         table: 'orders',
         filter: `restaurant_id=eq.${restaurantId}`
-      }, async () => {
-        try {
-          const data = await this.pullOrders(restaurantId);
-          callback(data);
-        } catch (e) {
-          console.error("Vinetelligence: Error in orders subscription update", e);
-        }
+      }, () => {
+        throttledPull();
       })
       .subscribe();
       
@@ -1105,6 +1146,16 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase || !isValidUUID(restaurantId)) return () => {};
     
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.pullJourneys(restaurantId);
+        callback(data);
+      } catch (e) {
+        console.error("Vinetelligence: Error in journey throttled subscription update", e);
+      }
+    }, 15000); // 15s throttle
+
     const channel = supabase
       .channel(`public:guest_journeys:${restaurantId}`)
       .on('postgres_changes', { 
@@ -1112,13 +1163,8 @@ export const supabaseSync = {
         schema: 'public', 
         table: 'guest_journeys',
         filter: `restaurant_id=eq.${restaurantId}`
-      }, async () => {
-        try {
-          const data = await this.pullJourneys(restaurantId);
-          callback(data);
-        } catch (e) {
-          console.error("Vinetelligence: Error in journey subscription update", e);
-        }
+      }, () => {
+        throttledPull();
       })
       .subscribe();
       
@@ -1669,6 +1715,16 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase || !isValidUUID(restaurantId)) return () => {};
     
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.pullTables(restaurantId);
+        callback(data);
+      } catch (e) {
+        console.error("Vinetelligence: Error in tables throttled subscription update", e);
+      }
+    }, 10000); // 10s throttle
+
     const channel = supabase
       .channel(`public:tables:${restaurantId}`)
       .on('postgres_changes', { 
@@ -1676,13 +1732,8 @@ export const supabaseSync = {
         schema: 'public', 
         table: 'tables',
         filter: `restaurant_id=eq.${restaurantId}`
-      }, async () => {
-        try {
-          const data = await this.pullTables(restaurantId);
-          callback(data);
-        } catch (e) {
-          console.error("Vinetelligence: Error in tables subscription update", e);
-        }
+      }, () => {
+        throttledPull();
       })
       .subscribe();
       
@@ -1695,6 +1746,16 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase || !isValidUUID(restaurantId)) return () => {};
     
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.getStaffRoster(restaurantId);
+        callback(data as StaffRosterItem[]);
+      } catch (e) {
+        console.error("Vinetelligence: Error in roster throttled subscription update", e);
+      }
+    }, 15000); // 15s throttle
+
     const channel = supabase
       .channel(`public:staff_roster:${restaurantId}`)
       .on('postgres_changes', { 
@@ -1702,13 +1763,8 @@ export const supabaseSync = {
         schema: 'public', 
         table: 'staff_roster',
         filter: `restaurant_id=eq.${restaurantId}`
-      }, async () => {
-        try {
-          const data = await this.getStaffRoster(restaurantId);
-          callback(data as StaffRosterItem[]);
-        } catch (e) {
-          console.error("Vinetelligence: Error in roster subscription update", e);
-        }
+      }, () => {
+        throttledPull();
       })
       .subscribe();
       
@@ -1721,6 +1777,16 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase || !isValidUUID(restaurantId)) return () => {};
     
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.getStaffProfiles(restaurantId);
+        callback(data as StaffProfile[]);
+      } catch (e) {
+        console.error("Vinetelligence: Error in profiles throttled subscription update", e);
+      }
+    }, 15000); // 15s throttle
+
     const channel = supabase
       .channel(`public:profiles:${restaurantId}`)
       .on('postgres_changes', { 
@@ -1728,13 +1794,8 @@ export const supabaseSync = {
         schema: 'public', 
         table: 'profiles',
         filter: `restaurant_id=eq.${restaurantId}`
-      }, async () => {
-        try {
-          const data = await this.getStaffProfiles(restaurantId);
-          callback(data as StaffProfile[]);
-        } catch (e) {
-          console.error("Vinetelligence: Error in profiles subscription update", e);
-        }
+      }, () => {
+        throttledPull();
       })
       .subscribe();
       
@@ -1747,6 +1808,16 @@ export const supabaseSync = {
     const supabase = getSupabaseClient();
     if (!supabase || !isValidUUID(restaurantId)) return () => {};
     
+    // Throttled pull helps save database egress bandwidth significantly
+    const throttledPull = throttle(async () => {
+      try {
+        const data = await this.pullInventory(restaurantId);
+        callback(data);
+      } catch (e) {
+        console.error("Vinetelligence: Error in inventory throttled subscription update", e);
+      }
+    }, 15000); // 15s throttle
+
     const channel = supabase
       .channel(`public:inventory:${restaurantId}`)
       .on('postgres_changes', { 
@@ -1754,13 +1825,8 @@ export const supabaseSync = {
         schema: 'public', 
         table: 'inventory',
         filter: `restaurant_id=eq.${restaurantId}`
-      }, async () => {
-        try {
-          const data = await this.pullInventory(restaurantId);
-          callback(data);
-        } catch (e) {
-          console.error("Vinetelligence: Error in inventory subscription update", e);
-        }
+      }, () => {
+        throttledPull();
       })
       .subscribe();
       

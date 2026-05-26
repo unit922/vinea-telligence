@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
+import { getPublicBrand } from '../utils/branding';
 
 interface VinetelligenceLogoProps {
   className?: string;
@@ -13,8 +14,11 @@ const VinetelligenceLogo: React.FC<VinetelligenceLogoProps> = ({
   className = "", 
   size = "md", 
   withText = true,
-  accentColor = "#4f46e5" // indigo-600 to match new theme
+  accentColor
 }) => {
+  const brand = getPublicBrand();
+  const actualAccentColor = accentColor || (brand.theme === 'vinea' ? "#d97706" : "#4f46e5"); // amber-600 or indigo-600
+
   const sizes = {
     sm: "h-8",
     md: "h-12",
@@ -48,7 +52,7 @@ const VinetelligenceLogo: React.FC<VinetelligenceLogoProps> = ({
         <motion.path 
           d="M40,30 L75,30 L60,85 L25,85 Z" 
           fill="url(#chromeGrad)"
-          stroke={accentColor}
+          stroke={actualAccentColor}
           strokeWidth="0.5"
           initial={{ x: -10, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
@@ -58,7 +62,7 @@ const VinetelligenceLogo: React.FC<VinetelligenceLogoProps> = ({
         <motion.path 
           d="M85,30 L120,30 L135,85 L100,85 Z" 
           fill="url(#chromeGrad)"
-          stroke={accentColor}
+          stroke={actualAccentColor}
           strokeWidth="0.5"
           initial={{ x: 10, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
@@ -66,8 +70,8 @@ const VinetelligenceLogo: React.FC<VinetelligenceLogoProps> = ({
         />
         
         {/* Glow Accents / Undersides */}
-        <path d="M25,85 L60,85 L58,88 L23,88 Z" fill={accentColor} filter="url(#accentGlow)" />
-        <path d="M100,85 L135,85 L137,88 L102,88 Z" fill={accentColor} filter="url(#accentGlow)" />
+        <path d="M25,85 L60,85 L58,88 L23,88 Z" fill={actualAccentColor} filter="url(#accentGlow)" />
+        <path d="M100,85 L135,85 L137,88 L102,88 Z" fill={actualAccentColor} filter="url(#accentGlow)" />
 
         {/* Central Neural Core / Small V */}
         <motion.path 
@@ -82,15 +86,15 @@ const VinetelligenceLogo: React.FC<VinetelligenceLogoProps> = ({
       </motion.svg>
 
       {withText && (
-        <div className="flex flex-col items-center">
-          <span className="font-sans font-black text-white italic tracking-[-0.05em] leading-none" style={{ fontSize: size === 'xl' ? '2.5rem' : size === 'lg' ? '1.5rem' : '1.1rem' }}>
-            VINETELLIGENCE AI
+        <div className="flex flex-col items-center" id="logo-branding-wrapper">
+          <span className="font-sans font-black text-white italic tracking-[-0.05em] leading-none text-center" style={{ fontSize: size === 'xl' ? '2.5rem' : size === 'lg' ? '1.5rem' : '1.1rem' }}>
+            {brand.name.toUpperCase()}
           </span>
           <span 
-            className="text-[7px] md:text-[9px] uppercase tracking-[0.6em] font-black mt-1"
-            style={{ color: accentColor }}
+            className="text-[7px] md:text-[9px] uppercase tracking-[0.6em] font-black mt-1 text-center"
+            style={{ color: actualAccentColor }}
           >
-            BEVERAGES INTELLIGENCE
+            {brand.theme === 'vinea' ? "HOSPITALITY SERVICE OS" : "BEVERAGES INTELLIGENCE"}
           </span>
         </div>
       )}

@@ -32,12 +32,22 @@ const AppSelectorRoot: React.FC = () => {
     import.meta.env?.VITE_APP_TARGET === 'marketing';
 
   const [appMode, setAppMode] = useState<AppMode>(() => {
-    // 1. Explicit environment target has absolute priority
-    if (isIsolatedTarget) {
-      return import.meta.env.VITE_APP_TARGET as AppMode;
+    // 1. Production hostname checks HAVE ABSOLUTE HIGHEST PRIORITY under all circumstances to prevent multi-tenant app crossover
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname;
+      if (hostname.includes('vinea.live')) {
+        return 'vinea';
+      }
+      if (hostname.includes('vinetelligence.live')) {
+        const stored = localStorage.getItem('platform_selected_app');
+        if (stored === 'vinetelligence') {
+          return 'vinetelligence';
+        }
+        return 'marketing';
+      }
     }
 
-    // 2. Check URL parameters
+    // 2. URL parameter overrides has next priority (for developer sandbox previews)
     const params = new URLSearchParams(window.location.search);
     const appParam = params.get('app');
     if (appParam === 'vinea' || appParam === 'vinetelligence' || appParam === 'marketing') {
@@ -45,13 +55,18 @@ const AppSelectorRoot: React.FC = () => {
       return appParam;
     }
 
-    // 3. Dynamic routing based on production hostnames (strict prioritization to prevent crossover)
+    // 3. Explicit environment-isolated target has priority for standard isolated builds
+    if (isIsolatedTarget) {
+      return import.meta.env.VITE_APP_TARGET as AppMode;
+    }
+
+    // 4. Fallback to other subdomains or local keywords for development
     if (typeof window !== 'undefined') {
       const hostname = window.location.hostname;
-      if (hostname.includes('vinea.live') || hostname.includes('vinea')) {
+      if (hostname.includes('vinea')) {
         return 'vinea';
       }
-      if (hostname.includes('vinetelligence.live') || hostname.includes('vinetelligence')) {
+      if (hostname.includes('vinetelligence')) {
         const stored = localStorage.getItem('platform_selected_app');
         if (stored === 'vinetelligence') {
           return 'vinetelligence';
@@ -60,7 +75,7 @@ const AppSelectorRoot: React.FC = () => {
       }
     }
     
-    // 4. Fallback to LocalStorage for development & sandbox switching
+    // 5. Fallback to LocalStorage for development & sandbox switching
     const stored = localStorage.getItem('platform_selected_app');
     if (stored === 'vinea' || stored === 'vinetelligence' || stored === 'marketing') {
       return stored as AppMode;

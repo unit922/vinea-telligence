@@ -88,6 +88,33 @@ const Layout: React.FC<LayoutProps> = ({
   const serviceAlerts = useVinetelligenceStore(state => state.serviceAlerts);
   const setServiceAlerts = useVinetelligenceStore(state => state.setServiceAlerts);
   const authMode = useVinetelligenceStore(state => state.authMode);
+
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formattedDate = useMemo(() => {
+    return currentTime.toLocaleDateString('en-US', { 
+      weekday: 'short', 
+      month: 'short', 
+      day: 'numeric',
+      year: 'numeric'
+    });
+  }, [currentTime]);
+
+  const formattedTime = useMemo(() => {
+    return currentTime.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit', 
+      second: '2-digit', 
+      hour12: true 
+    });
+  }, [currentTime]);
   
   const trialDaysRemaining = useMemo(() => {
     if (restaurantProfile?.subscriptionStatus !== 'trial' || !restaurantProfile?.trialEndsAt) return null;
@@ -623,6 +650,18 @@ const Layout: React.FC<LayoutProps> = ({
                 </div>
               </div>
             )}
+            
+            {/* Real-time Day & Time Display */}
+            <div className="flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1 md:py-1.5 bg-indigo-50/50 rounded-full border border-indigo-100 text-indigo-950 shrink-0 shadow-sm">
+              <span className="hidden md:flex items-center text-[9px] md:text-[10px] font-bold uppercase tracking-wider gap-1 border-r border-indigo-200/60 pr-2 md:pr-2.5">
+                <i className="fas fa-calendar-alt text-indigo-600"></i>
+                {formattedDate}
+              </span>
+              <span className="flex items-center text-[9px] md:text-[10px] font-mono font-bold text-indigo-700 tracking-tighter gap-1">
+                <i className="fas fa-clock text-indigo-500 animate-pulse"></i>
+                {formattedTime}
+              </span>
+            </div>
             
             <div className="relative group hidden sm:block">
               <i className="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 text-[10px]"></i>
