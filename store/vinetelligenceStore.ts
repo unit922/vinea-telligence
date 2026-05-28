@@ -128,7 +128,7 @@ export const useVinetelligenceStore = create<VinetelligenceState>((set, get) => 
   staff: [],
   staffRoster: [],
   assignments: [],
-  activeView: AppView.DASHBOARD,
+  activeView: (typeof window !== 'undefined' && localStorage.getItem('vinetelligence_active_view') as AppView) || AppView.DASHBOARD,
   session: null,
   isReady: false,
   isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
@@ -152,7 +152,12 @@ export const useVinetelligenceStore = create<VinetelligenceState>((set, get) => 
   setStaff: (staff) => set({ staff }),
   setStaffRoster: (staffRoster) => set({ staffRoster }),
   setAssignments: (assignments) => set({ assignments }),
-  setActiveView: (view) => set({ activeView: view }),
+  setActiveView: (view) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('vinetelligence_active_view', view);
+    }
+    set({ activeView: view });
+  },
   setSession: (session) => set({ session }),
   setIsReady: (isReady) => set({ isReady }),
   setIsOnline: (isOnline) => set({ isOnline }),

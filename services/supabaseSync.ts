@@ -375,7 +375,7 @@ export const supabaseSync = {
         tagline: profile.tagline,
         description: profile.description,
         type: profile.type,
-        owner_email: profile.ownerEmail,
+        owner_email: profile.ownerEmail?.toLowerCase().trim(),
         edition: profile.edition || 'standard',
         allow_google_auth: profile.allowGoogleAuth ?? false
       }])
@@ -756,7 +756,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in assignments throttled subscription update", e);
       }
-    }, 10000); // 10s throttle
+    }, 1500); // 1.5s throttle
 
     const channel = supabase
       .channel(`staff_assignments:${restaurantId}`)
@@ -960,7 +960,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in registry throttled subscription update", e);
       }
-    }, 20000); // 20s throttle
+    }, 3000); // 3s throttle
 
     const channel = supabase
       .channel('public:restaurants')
@@ -986,7 +986,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in orders throttled subscription update", e);
       }
-    }, 10000); // 10s throttle
+    }, 1500); // 1.5s throttle
 
     const channel = supabase
       .channel(`public:orders:${restaurantId}`)
@@ -1154,7 +1154,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in journey throttled subscription update", e);
       }
-    }, 15000); // 15s throttle
+    }, 1500); // 1.5s throttle
 
     const channel = supabase
       .channel(`public:guest_journeys:${restaurantId}`)
@@ -1723,7 +1723,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in tables throttled subscription update", e);
       }
-    }, 10000); // 10s throttle
+    }, 1500); // 1.5s throttle
 
     const channel = supabase
       .channel(`public:tables:${restaurantId}`)
@@ -1754,7 +1754,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in roster throttled subscription update", e);
       }
-    }, 15000); // 15s throttle
+    }, 1500); // 1.5s throttle
 
     const channel = supabase
       .channel(`public:staff_roster:${restaurantId}`)
@@ -1785,7 +1785,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in profiles throttled subscription update", e);
       }
-    }, 15000); // 15s throttle
+    }, 1500); // 1.5s throttle
 
     const channel = supabase
       .channel(`public:profiles:${restaurantId}`)
@@ -1816,7 +1816,7 @@ export const supabaseSync = {
       } catch (e) {
         console.error("Vinetelligence: Error in inventory throttled subscription update", e);
       }
-    }, 15000); // 15s throttle
+    }, 1500); // 1.5s throttle
 
     const channel = supabase
       .channel(`public:inventory:${restaurantId}`)

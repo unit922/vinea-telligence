@@ -436,7 +436,7 @@ const Onboarding: React.FC<OnboardingProps> = ({ onComplete, onSelectAuth, curre
 
   const startInitialization = async () => {
     setIsInitializing(true);
-    setStep(9);
+    setStep(10);
     try {
       const finalType = profile.type === 'Other' ? (profile.customType || 'Unique Establishment') : profile.type;
       await geminiService.getWelcomeBrief({ ...profile, type: finalType });

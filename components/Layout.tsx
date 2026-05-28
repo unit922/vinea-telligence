@@ -149,6 +149,27 @@ const Layout: React.FC<LayoutProps> = ({
   const [showStartingTrialNotice, setShowStartingTrialNotice] = useState(false);
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
 
+  const [density, setDensity] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('vinetelligence_interface_density') || 'standard';
+    }
+    return 'standard';
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sizeMap: Record<string, string> = {
+        'comfortable': '16px',
+        'standard': '14.5px',
+        'compact': '13.0px',
+        'micro': '11.5px'
+      };
+      const size = sizeMap[density] || '14.5px';
+      document.documentElement.style.setProperty('--root-font-size', size);
+      localStorage.setItem('vinetelligence_interface_density', density);
+    }
+  }, [density]);
+
   // Startup Trial Reminder
   useEffect(() => {
     if (restaurantProfile?.subscriptionStatus === 'trial' && trialDaysRemaining !== null) {
@@ -661,6 +682,40 @@ const Layout: React.FC<LayoutProps> = ({
                 <i className="fas fa-clock text-indigo-500 animate-pulse"></i>
                 {formattedTime}
               </span>
+            </div>
+
+            {/* Interface Density & Resolution Controls */}
+            <div className="hidden lg:flex items-center gap-1 bg-stone-100 p-1 rounded-2xl border border-stone-200 shrink-0 shadow-sm">
+              <span className="text-[8px] font-black uppercase text-stone-400 tracking-wider px-2.5">Layout</span>
+              {(['comfortable', 'standard', 'compact', 'micro'] as const).map((level) => {
+                const labels: Record<string, string> = {
+                  comfortable: 'Cozy',
+                  standard: 'Std',
+                  compact: 'Comp',
+                  micro: 'Micro'
+                };
+                const scaleSizes: Record<string, string> = {
+                  comfortable: 'text-[11px]',
+                  standard: 'text-[9px]',
+                  compact: 'text-[7px]',
+                  micro: 'text-[5px]'
+                };
+                return (
+                  <button
+                    key={level}
+                    onClick={() => setDensity(level)}
+                    title={`Set display density to ${labels[level]}`}
+                    className={`px-2.5 py-1 rounded-xl text-[8px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                      density === level
+                        ? 'bg-white text-indigo-600 shadow-sm border border-stone-200/50 scale-[1.02]'
+                        : 'text-stone-400 hover:text-stone-700 hover:bg-stone-50'
+                    }`}
+                  >
+                    <span className={`${scaleSizes[level]} font-black leading-none text-indigo-500`}>A</span>
+                    <span>{labels[level]}</span>
+                  </button>
+                );
+              })}
             </div>
             
             <div className="relative group hidden sm:block">

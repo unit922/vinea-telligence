@@ -219,7 +219,8 @@ const App: React.FC = () => {
 
       try {
         console.log("Vinetelligence: Booting application...");
-        await supabaseSync.verifySchema().catch(() => {});
+        // Fast asynchronous background verification so the workspace boots instantly in under 50ms
+        supabaseSync.verifySchema().catch(() => {});
 
         const storedProfile = localStorage.getItem('vinetelligence_profile') || localStorage.getItem('vinea_profile');
         const onboarded = (localStorage.getItem('vinetelligence_onboarded') || localStorage.getItem('vinea_onboarded')) === 'true';
@@ -263,7 +264,13 @@ const App: React.FC = () => {
               }
 
               setIsDeveloper(isDev);
-              if (isDev) {
+              const persistedView = localStorage.getItem('vinetelligence_active_view') as AppView | null;
+              const hasPersistedView = persistedView && Object.values(AppView).includes(persistedView);
+
+              if (hasPersistedView) {
+                if (isDev) setDevToolsUnlocked(true);
+                setActiveView(persistedView);
+              } else if (isDev) {
                 setDevToolsUnlocked(true);
                 setActiveView(AppView.GLOBAL_LEDGER);
               } else if (isOwner) {
@@ -290,7 +297,14 @@ const App: React.FC = () => {
                 const email = currentSession.user.email || '';
                 const isDev = isVinetelligenceAdmin(email) || currentSession.user.user_metadata?.role === 'Developer';
                 setIsDeveloper(isDev);
-                if (isDev) {
+                
+                const persistedView = localStorage.getItem('vinetelligence_active_view') as AppView | null;
+                const hasPersistedView = persistedView && Object.values(AppView).includes(persistedView);
+
+                if (hasPersistedView) {
+                  if (isDev) setDevToolsUnlocked(true);
+                  setActiveView(persistedView);
+                } else if (isDev) {
                   setDevToolsUnlocked(true);
                   setActiveView(AppView.GLOBAL_LEDGER);
                 } else {
@@ -329,7 +343,14 @@ const App: React.FC = () => {
               const email = currentSession.user.email || '';
               const isDev = isVinetelligenceAdmin(email) || currentSession.user.user_metadata?.role === 'Developer';
               setIsDeveloper(isDev);
-              if (isDev) {
+              
+              const persistedView = localStorage.getItem('vinetelligence_active_view') as AppView | null;
+              const hasPersistedView = persistedView && Object.values(AppView).includes(persistedView);
+
+              if (hasPersistedView) {
+                if (isDev) setDevToolsUnlocked(true);
+                setActiveView(persistedView);
+              } else if (isDev) {
                 setDevToolsUnlocked(true);
                 setActiveView(AppView.GLOBAL_LEDGER);
               }

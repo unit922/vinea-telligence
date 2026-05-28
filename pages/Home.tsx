@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Check, ArrowRight, ShieldCheck, Mail, Building2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import VinetelligenceLogo from '../components/VinetelligenceLogo';
+import AHLALogo from '../components/AHLALogo';
 import { getPublicBrand } from '../utils/branding';
 
 interface HomeProps {
@@ -249,8 +250,11 @@ const Home: React.FC<HomeProps> = ({ onEnterDemo, onStartOnboarding, onLogin }) 
             
       {/* Trust & Interop Bar */}
       <section className="bg-stone-50 border-y border-stone-100 py-6 px-6">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-center md:justify-between items-center gap-8 opacity-60 grayscale">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto flex flex-wrap justify-center md:justify-between items-center gap-8">
+          <div className="flex items-center gap-3 border-r border-stone-200 pr-6 grayscale hover:grayscale-0 opacity-80 hover:opacity-100 transition-all">
+            <AHLALogo height={18} theme="color" />
+          </div>
+          <div className="flex items-center gap-3 opacity-60 grayscale">
             <ShieldCheck className="w-5 h-5 text-indigo-600" />
             <span className="text-[10px] font-black uppercase tracking-widest leading-tight">GDPR <br/> Compliant</span>
           </div>

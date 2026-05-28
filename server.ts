@@ -465,30 +465,36 @@ async function startServer() {
 
   // NEW: Campaign Dispatch Endpoint
   app.post("/api/campaigns/preview", async (req, res) => {
-    const { campaign, establishment } = req.body;
-    if (!campaign) return res.status(400).json({ error: "Invalid campaign data" });
+    try {
+      const { campaign, establishment } = req.body;
+      if (!campaign) return res.status(400).json({ error: "Invalid campaign data" });
 
-    const campaignHtml = VinetelligenceEmailTemplate(
-      campaign.title || "Intelligence Briefing",
-      `
-      <div style="margin-bottom: 32px;">
-        <p>${campaign.body.replace(/\n/g, '<br/>')}</p>
-      </div>
-      
-      ${campaign.offerItem ? `
-      <div class="data-card">
-        <div class="data-label">Exclusive Synthesis</div>
-        <div class="data-value">${campaign.offerItem}</div>
-      </div>
-      ` : ''}
+      const campaignBody = typeof campaign.body === 'string' ? campaign.body : '';
+      const campaignHtml = VinetelligenceEmailTemplate(
+        campaign.title || "Intelligence Briefing",
+        `
+        <div style="margin-bottom: 32px;">
+          <p>${campaignBody.replace(/\n/g, '<br/>')}</p>
+        </div>
+        
+        ${campaign.offerItem ? `
+        <div class="data-card">
+          <div class="data-label">Exclusive Synthesis</div>
+          <div class="data-value">${campaign.offerItem}</div>
+        </div>
+        ` : ''}
 
-      <p>This reach-out was triggered by our neural prediction engine based on your historical engagement with our cellar.</p>
-      
-      <a href="#" class="action-button">Claim Engagement</a>
-      `,
-      establishment
-    );
-    res.json({ html: campaignHtml });
+        <p>This reach-out was triggered by our neural prediction engine based on your historical engagement with our cellar.</p>
+        
+        <a href="#" class="action-button">Claim Engagement</a>
+        `,
+        establishment
+      );
+      res.json({ html: campaignHtml });
+    } catch (error) {
+      console.error("Vinetelligence Campaign Preview Failure:", error);
+      res.status(500).json({ error: "Neural preview synthesis failure" });
+    }
   });
 
   app.post("/api/campaigns/dispatch", async (req, res) => {
@@ -501,11 +507,12 @@ async function startServer() {
     try {
       console.log(`Vinetelligence Mail: Dispatching neural outreach for ${campaign.title}`);
       
+      const campaignBody = typeof campaign.body === 'string' ? campaign.body : '';
       const campaignHtml = VinetelligenceEmailTemplate(
         campaign.title || "Intelligence Briefing",
         `
         <div style="margin-bottom: 32px;">
-          <p>${campaign.body.replace(/\n/g, '<br/>')}</p>
+          <p>${campaignBody.replace(/\n/g, '<br/>')}</p>
         </div>
         
         ${campaign.offerItem ? `

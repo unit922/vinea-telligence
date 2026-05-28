@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, X, Check, ArrowUp } from 'lucide-react';
 import VinetelligenceLogo from './VinetelligenceLogo';
+import AHLALogo from './AHLALogo';
 import { useVinetelligenceStore } from '../store/vinetelligenceStore';
 import { getPublicBrand } from '../utils/branding';
 
@@ -230,11 +231,17 @@ const Layout: React.FC<LayoutProps> = ({ children, onEnterDemo, onStartOnboardin
                  : "Empowering premium establishments with AI-powered operating systems, predictive inventory tools, and intelligent hospitality optimization."} <br />
                Fueling Flavor & Success since 2024.
             </p>
-            <div className="pt-6 border-t border-stone-200">
-               <p className="text-[10px] font-black uppercase tracking-widest text-stone-400 mb-2">Member of</p>
-               <div className="flex gap-4 items-center grayscale opacity-50">
-                  <span className="text-[10px] font-black italic">Global Tech Hub</span>
-                  <span className="text-[10px] font-black italic">Hospitality Intelligence Group</span>
+            <div className="pt-6 border-t border-stone-200 space-y-4">
+               <p className="text-[10px] font-black uppercase tracking-widest text-stone-400">Official Member & Strategic Alliance</p>
+               <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2 grayscale brightness-90 opacity-60 hover:opacity-100 hover:grayscale-0 transition-all">
+                     <AHLALogo height={22} theme="color" />
+                  </div>
+                  <div className="flex gap-4 items-center grayscale opacity-40 text-stone-400">
+                     <span className="text-[10px] font-black italic">Global Tech Hub</span>
+                     <span className="text-[10px] font-black italic">•</span>
+                     <span className="text-[10px] font-black italic">Hospitality Intelligence Group</span>
+                  </div>
                </div>
             </div>
           </div>

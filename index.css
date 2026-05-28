@@ -74,6 +74,11 @@
   }
 }
 
+html {
+  font-size: var(--root-font-size, 14.5px);
+  transition: font-size 0.15s ease-in-out;
+}
+
 html, body {
   min-height: 100%;
   width: 100%;

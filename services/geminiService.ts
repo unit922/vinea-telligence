@@ -1309,6 +1309,30 @@ export const geminiService = {
     }, "Unable to generate churn prediction at this time.");
   },
 
+  async getOTAReviewResponse(reviewerName: string, rating: number, comment: string, tone: string = 'Sophisticated', language: string = 'English', guestHistory: string = '') {
+    const prompt = `You are the lead sommelier, master mixologist, and guest relations director for an elite luxury fine beverage and culinary establishment.
+    
+    You need to write a personalized, highly high-fidelity response to a guest's OTA review (Online Travel Agency / review portal like Google Reviews, TripAdvisor, or Booking.com). 
+    Unlike lazy agency services that use generic, mechanical, or copy-paste templates (such as Hotel Speaker), you must construct an elite, custom-tailored response that:
+    1. Addresses the guest by name: "${reviewerName}".
+    2. Speaks directly and specifically to their experience (Rating: ${rating}/5 stars, Comment: "${comment}").
+    3. Leverages their known flavor profile / transaction intelligence if available (${guestHistory ? `such as their preference for "${guestHistory}"` : 'grounded in our focus on bespoke oenological and mixology craftsmanship'}).
+    4. Adheres strictly to a "${tone}" tone.
+    5. Is written entirely in "${language}" language.
+    6. Highlights our commitment to premium sensory curation, dynamic oenology pairings, and authentic, human-first luxury experiences.
+    
+    Make the response extremely polished, professional, warm, and genuine. Keep it relatively concise (3-5 sentences), ready to be published, and don't include any draft brackets or placeholders. Do not output any preamble or meta-text—just the exact response text.`;
+
+    return callWithRetry(async () => {
+      const ai = new GoogleGenAI({ apiKey: getApiKey() || "" });
+      const response = await ai.models.generateContent({
+        model: 'gemini-flash-latest',
+        contents: prompt,
+      });
+      return response.text || `Dear ${reviewerName}, thank you for sharing your experience. We are honored to have hosted you and look forward to crafting another personalized flavor journey for you soon.`;
+    }, `Dear ${reviewerName}, thank you for sharing your experience. We are honored to have hosted you and look forward to crafting another personalized flavor journey for you soon.`);
+  },
+
   async generatePromoCampaign(context: { establishmentName: string, items: string[], theme?: string }) {
     const fallback = {
       videoScript: "Loading script...",

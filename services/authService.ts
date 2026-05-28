@@ -131,7 +131,7 @@ export const authService = {
         if (!rosterEntry) {
           console.log("Vinetelligence: Roster lookup failed or empty, checking secondary ownership for:", normalizedEmail);
           const restaurant = await supabaseSync.getRestaurantProfile(restaurantId).catch(() => null);
-          if (restaurant && (restaurant as { owner_email?: string }).owner_email === normalizedEmail) {
+          if (restaurant && (restaurant as { owner_email?: string }).owner_email?.toLowerCase().trim() === normalizedEmail) {
             console.log("Vinetelligence: Ownership verified via restaurants.owner_email");
             rosterEntry = { role: 'Owner' };
           }

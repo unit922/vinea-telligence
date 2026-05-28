@@ -78,10 +78,13 @@ const AuthView: React.FC<AuthViewProps> = ({ onSuccess, onAbort, initialMode = '
         const isVinetelligenceDev = email.toLowerCase().endsWith('@vinetelligence.live');
         
         // If they are registering a new establishment from onboarding, they should be Owner
-        // We can check if the establishmentName matches what's in localStorage
+        // We can check if the establishmentName or ownerEmail matches what's in localStorage
         const storedProfile = localStorage.getItem('vinetelligence_profile') || localStorage.getItem('vinea_profile');
         const p = storedProfile ? JSON.parse(storedProfile) : null;
-        const isInitialOwner = p && p.name === establishmentName;
+        const isInitialOwner = p && (
+          (p.name && establishmentName && p.name.trim().toLowerCase() === establishmentName.trim().toLowerCase()) ||
+          (p.ownerEmail && email && p.ownerEmail.trim().toLowerCase() === email.trim().toLowerCase())
+        );
 
         const trimmedName = establishmentName.trim();
         console.log("Vinetelligence: AuthView submitting signup", { 
